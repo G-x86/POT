@@ -1,12 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/TopBar.jsx';
 import SideRail from '../components/SideRail.jsx';
 import Workspace from '../components/Workspace.jsx';
 import CognitiveGraph from '../components/CognitiveGraph.jsx';
+import Progress from '../components/Progress.jsx';
+import PotHistory from '../components/PotHistory.jsx';
 import StatusBar from '../components/StatusBar.jsx';
 import { IconCheck } from '../components/PotIcons.jsx';
 
 export default function SocraticWorkspace() {
+  const navigate = useNavigate()
   const [section, setSection] = useState('canvas');
   const [tab, setTab] = useState('workspace');
   const [responses, setResponses] = useState(18);
@@ -15,12 +19,26 @@ export default function SocraticWorkspace() {
   const [toast, setToast] = useState(null);
   const timers = useRef([]);
 
+  const handleSection = (id) => {
+    if(id==='resources' || id==='settings'){
+      setToast(`${id} — Coming soon`)
+      setTimeout(()=>setToast(null),2200)
+      return
+    }
+    setSection(id)
+  }
+
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // Progress / History replace both work panels with a single full-width list
+  const onProgress = section === 'progress';
+  const onHistory = section === 'history';
 
   const generate = () => {
     if (generating) return;
     setGenerating(true);
     setPulse((p) => p + 1);
+    setSection('canvas');
     setTab('graph');
     timers.current.push(
       setTimeout(() => {
@@ -40,50 +58,82 @@ export default function SocraticWorkspace() {
       <TopBar onGenerate={generate} generating={generating} />
 
       <div className="pot-body">
-        <SideRail active={section} onChange={setSection} />
+        <SideRail active={section} onChange={handleSection} />
 
         <div className="pot-work">
-          <div className="pot-tabs" role="tablist" aria-label="Panel">
-            <button
-              type="button"
-              role="tab"
-              className="pot-tab"
-              aria-selected={tab === 'workspace'}
-              onClick={() => setTab('workspace')}
-            >
-              Socratic Workspace
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="pot-tab"
-              aria-selected={tab === 'graph'}
-              onClick={() => setTab('graph')}
-            >
-              Cognitive Graph
-            </button>
-          </div>
+          {!onProgress && (
+            <div className="pot-tabs" role="tablist" aria-label="Panel">
+              <button
+                type="button"
+                role="tab"
+                className="pot-tab"
+                aria-selected={tab === 'workspace'}
+                onClick={() => setTab('workspace')}
+              >
+                Socratic Workspace
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className="pot-tab"
+                aria-selected={tab === 'graph'}
+                onClick={() => setTab('graph')}
+              >
+                Cognitive Graph
+              </button>
+            </div>
+          )}
 
-          <div className="pot-panels">
-            <section
-              className="pot-panel pot-enter"
-              style={{ '--d': '120ms' }}
-              data-hidden={tab !== 'workspace'}
-            >
-              <div className="pot-panel-head">
-                <h2 className="pot-panel-title">Socratic Workspace</h2>
-                <span className="pot-hint" aria-hidden="true">?</span>
-              </div>
-              <Workspace onCount={setResponses} />
-            </section>
+          <div className="pot-panels" data-view={onHistory ? 'history' : onProgress ? 'progress' : 'split'}>
+            {onHistory ? (
+              <section className="pot-panel pot-enter" style={{ '--d': '80ms' }}>
+                <div className="pot-panel-head">
+                  <h2 className="pot-panel-title">History</h2>
+                  <span className="pot-hint" aria-hidden="true">?</span>
+                  <div className="pot-spacer" />
+                  <span className="pot-chip pot-live">
+                    <i aria-hidden="true" />
+                    5 sessions
+                  </span>
+                </div>
+                <PotHistory onOpenCanvas={() => setSection('canvas')} />
+              </section>
+            ) : onProgress ? (
+              <section className="pot-panel pot-enter" style={{ '--d': '80ms' }}>
+                <div className="pot-panel-head">
+                  <h2 className="pot-panel-title">Progress</h2>
+                  <span className="pot-hint" aria-hidden="true">?</span>
+                  <div className="pot-spacer" />
+                  <span className="pot-chip pot-live">
+                    <i aria-hidden="true" />
+                    A2 กำลังทำอยู่
+                  </span>
+                </div>
+                <Progress onOpen={() => setSection('canvas')} />
+              </section>
+            ) : (
+              <>
+                <section
+                  className="pot-panel pot-enter"
+                  style={{ '--d': '120ms' }}
+                  data-hidden={tab !== 'workspace'}
+                >
+                  <div className="pot-panel-head">
+                    <h2 className="pot-panel-title">Socratic Workspace</h2>
+                    <span className="pot-hint" aria-hidden="true">?</span>
+                  </div>
+                  <Workspace onCount={setResponses} />
+                </section>
 
-            <section
-              className="pot-panel pot-enter"
-              style={{ '--d': '210ms' }}
-              data-hidden={tab !== 'graph'}
-            >
-              <CognitiveGraph pulse={pulse} />
-            </section>
+                <section
+                  className="pot-panel pot-enter"
+                  style={{ '--d': '210ms' }}
+                  data-hidden={tab !== 'graph'}
+                >
+                  <CognitiveGraph pulse={pulse} />
+                </section>
+              </>
+            )}
           </div>
 
           <StatusBar responses={responses} />
@@ -103,3 +153,4 @@ export default function SocraticWorkspace() {
     </div>
   );
 }
+

@@ -3,7 +3,7 @@ import {
   IconX, IconInfo, IconClock, IconGitBranch, IconShield, IconRefresh,
   IconLightbulb, IconSearchDiff, IconPencil, IconLayers, IconAlertTriangle,
   IconCheckCircle, IconChevronRight, IconSave, IconCheck, IconChevronDown,
-  IconPlus, IconMinus, IconMaximize
+  IconPlus, IconMinus, IconMaximize, IconUnlock, IconSend
 } from './Icons.jsx'
 
 const STEPS = [
@@ -43,11 +43,37 @@ export default function ThoughtProcessModal({ open, onClose, student }){
   const [toast, setToast] = useState('')
   const panelRef = useRef(null)
 
+  /* Instructor actions on this submission. `openAction` is which inline
+     composer is showing — only one at a time, so the modal never stacks. */
+  const [openAction, setOpenAction] = useState(null)   // 'push' | 'deduct' | null
+  const [pushText, setPushText] = useState('')
+  const [deduction, setDeduction] = useState(10)
+  const [deductReason, setDeductReason] = useState('')
+  const [unlocked, setUnlocked] = useState(false)
+  const [flagConfirmed, setFlagConfirmed] = useState(false)
+
+  const sendPush = () => {
+    if(!pushText.trim()) return
+    setOpenAction(null)
+    setPushText('')
+    showToast('Question pushed into the student’s chat')
+  }
+
+  const confirmFlag = () => {
+    if(!deductReason.trim()) return
+    setScore(s => Math.max(0, Math.round(s * (1 - deduction / 100))))
+    setFlagConfirmed(true)
+    setOpenAction(null)
+    showToast(`Flag confirmed · −${deduction}% applied`)
+  }
+
   useEffect(()=>{
     if(open){
       setSelected(3)
       const s = student?.depth ? Math.min(98, Math.max(72, Math.round(student.depth + (student.effort? (student.effort-75)/5 : 0)))) : 88
       setScore(s)
+      setOpenAction(null); setPushText(''); setDeduction(10); setDeductReason('')
+      setUnlocked(false); setFlagConfirmed(false)
       document.body.style.overflow='hidden'
     } else {
       document.body.style.overflow=''
@@ -250,6 +276,87 @@ export default function ThoughtProcessModal({ open, onClose, student }){
         </div>
 
         {/* footer */}
+        <div className="tpm-actions">
+          <div className="tpm-actions__row">
+            <span className="tpm-actions__label">Instructor Actions</span>
+
+            <button
+              className={`tpm-act ${unlocked ? 'is-done' : ''}`}
+              disabled={unlocked}
+              onClick={()=>{ setUnlocked(true); setOpenAction(null); showToast(`Retake unlocked for ${name} — 1 more attempt`) }}
+            >
+              <IconUnlock size={13}/> {unlocked ? 'Retake unlocked' : 'Unlock for Retake'}
+            </button>
+
+            <button
+              className={`tpm-act ${openAction==='push' ? 'is-open' : ''}`}
+              onClick={()=>setOpenAction(a => a==='push' ? null : 'push')}
+            >
+              <IconSend size={13}/> Send Targeted Push
+            </button>
+
+            {student?.flag && (
+              <button
+                className={`tpm-act tpm-act--danger ${openAction==='deduct' ? 'is-open' : ''} ${flagConfirmed ? 'is-done' : ''}`}
+                disabled={flagConfirmed}
+                onClick={()=>setOpenAction(a => a==='deduct' ? null : 'deduct')}
+              >
+                <IconAlertTriangle size={13}/> {flagConfirmed ? 'Flag confirmed' : 'Confirm Flag & Deduct'}
+              </button>
+            )}
+          </div>
+
+          {openAction==='push' && (
+            <div className="tpm-compose">
+              <label className="tpm-compose__label" htmlFor="tpm-push">
+                One sentence, dropped straight into the student&rsquo;s existing chat.
+              </label>
+              <div className="tpm-compose__row">
+                <input
+                  id="tpm-push" className="tpm-compose__input" maxLength={140} value={pushText}
+                  placeholder="e.g. Re-read slide 18, then answer this point again."
+                  onChange={e=>setPushText(e.target.value)}
+                  onKeyDown={e=>{ if(e.key==='Enter' && pushText.trim()) sendPush() }}
+                />
+                <button className="tpm-btn tpm-btn--primary" disabled={!pushText.trim()} onClick={sendPush}>
+                  <IconSend size={13}/> Send
+                </button>
+              </div>
+              <div className="tpm-count">{pushText.length} / 140</div>
+            </div>
+          )}
+
+          {openAction==='deduct' && (
+            <div className="tpm-compose tpm-compose--danger">
+              <label className="tpm-compose__label">
+                Confirms the <b>{student?.flag}</b> flag on this submission and applies the deduction to the final score.
+              </label>
+              <div className="tpm-compose__row">
+                <div className="tpm-deduct">
+                  {[5, 10, 25, 50, 100].map(d => (
+                    <button
+                      key={d} type="button"
+                      className={`tpm-deduct__opt ${deduction===d ? 'is-active' : ''}`}
+                      onClick={()=>setDeduction(d)}
+                    >−{d}%</button>
+                  ))}
+                </div>
+                <input
+                  className="tpm-compose__input" maxLength={120} value={deductReason}
+                  placeholder="Reason recorded on the student's record…"
+                  onChange={e=>setDeductReason(e.target.value)}
+                />
+                <button className="tpm-btn tpm-btn--danger" disabled={!deductReason.trim()} onClick={confirmFlag}>
+                  <IconCheck size={13}/> Confirm
+                </button>
+              </div>
+              <div className="tpm-count">
+                Score {score} → <b>{Math.max(0, Math.round(score * (1 - deduction / 100)))}</b> after −{deduction}%
+              </div>
+            </div>
+          )}
+        </div>
+
         <div className="tpm-footer">
           <div className="tpm-footer__score">
             <div className="tpm-footer__label">AI Suggested Score</div>

@@ -2,16 +2,18 @@ import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   IconLayoutGrid, IconFileText, IconBarChart2, IconClipboardList,
-  IconMessageCircle, IconShieldCheck, IconSettings, IconBotSmall
+  IconMessageCircle, IconShieldCheck, IconSettings, IconBotSmall, IconHistory, IconBrain
 } from './Icons.jsx'
 
-/* Instructor-side navigation, shared by /dashboard and /assignments/new.
+/* Instructor-side navigation, shared by every instructor screen.
+   /assignments/new is reached from the Assignments library, not from here.
    Items without a `to` are not built yet and just announce themselves. */
 const NAV = [
   { key:'cohort',      label:'Cohort',      Icon:IconLayoutGrid,    to:'/dashboard' },
-  { key:'submissions', label:'Submissions', Icon:IconFileText,      to:'/assignments/new' },
+  { key:'history',     label:'History',     Icon:IconHistory,       to:'/history' },
+  { key:'assignments', label:'Assignments', Icon:IconFileText,      to:'/assignments' },
   { key:'analytics',   label:'Analytics',   Icon:IconBarChart2 },
-  { key:'rubric',      label:'Rubric',      Icon:IconClipboardList },
+  { key:'rubric',      label:'Rubric',      Icon:IconClipboardList, to:'/rubric' },
   { key:'questions',   label:'Questions',   Icon:IconMessageCircle },
   { key:'integrity',   label:'Integrity',   Icon:IconShieldCheck },
   { key:'settings',    label:'Settings',    Icon:IconSettings },

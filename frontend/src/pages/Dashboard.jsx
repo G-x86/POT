@@ -3,11 +3,13 @@ import {
   IconBrain, IconInfo, IconChevronDown, IconDownload,
   IconMoreVertical, IconCheck, IconTrendingUp, IconAlertTriangle,
   IconSparkles, IconGraduationCap, IconClock, IconMessageCircle, IconFlag,
-  IconCheckCircle, IconArrowRight, IconArrowUp, IconChevronRight, IconStar
+  IconCheckCircle, IconArrowRight, IconArrowUp, IconChevronRight, IconStar,
+  IconClipboardList, IconMessageCircle as IconChat
 } from '../components/Icons.jsx'
 import CohortTopBar from '../components/CohortTopBar.jsx'
 import CohortSidebar from '../components/CohortSidebar.jsx'
 import ThoughtProcessModal from '../components/ThoughtProcessModal.jsx'
+import BatchActionModal from '../components/BatchActionModal.jsx'
 
 const studentsGreen = [
   { name:'Tanawat P.', id:'B6501234', effort:92, depth:88, tag:'Rubric Complete' },
@@ -20,9 +22,9 @@ const studentsGrowth = [
   { name:'Teeradon M.', id:'B6501177', effort:71, depth:58, extra:'3 Iterations', tag:'Improved' },
 ]
 const studentsFlagged = [
-  { name:'Worachai R.', id:'B6501008', effort:32, depth:22, flag:'Paste Detected' },
-  { name:'Pimnara L.', id:'B6501033', effort:28, depth:18, flag:'Paste Detected' },
-  { name:'Chanon K.', id:'B6501045', effort:35, depth:24, flag:'Logic unchanged across iterations' },
+  { name:'Worachai R.', id:'B6501008', effort:32, depth:22, flag:'Paste Detected', weak:'Concurrency' },
+  { name:'Pimnara L.', id:'B6501033', effort:28, depth:18, flag:'Paste Detected', weak:'Memory Leak' },
+  { name:'Chanon K.', id:'B6501045', effort:35, depth:24, flag:'Logic unchanged across iterations', weak:'Deadlock' },
 ]
 
 function avatarFor(name){
@@ -36,6 +38,26 @@ export default function Dashboard(){
   const [selectedStudent,setSelectedStudent]=useState(null)
   const toast=(msg)=>{ setShowToast(msg); setTimeout(()=>setShowToast(''),2200) }
   const openThought=(s)=>{ setSelectedStudent(s); setModalOpen(true) }
+
+  // Flagged-column batch actions
+  const [picked,setPicked]=useState([])            // student ids ticked in the red column
+  const [batchMode,setBatchMode]=useState(null)    // 'remedial' | 'defense' | null
+  const [sentTo,setSentTo]=useState({})            // id -> label shown on the card afterwards
+
+  const allPicked = picked.length===studentsFlagged.length
+  const togglePick=(id)=> setPicked(p=> p.includes(id)? p.filter(x=>x!==id) : [...p,id])
+  const toggleAll=()=> setPicked(allPicked? [] : studentsFlagged.map(s=>s.id))
+  const pickedStudents = studentsFlagged.filter(s=> picked.includes(s.id))
+
+  const runBatch=(items)=>{
+    const label = batchMode==='remedial' ? 'Remedial sent' : 'Defense booked'
+    setSentTo(m=> ({...m, ...Object.fromEntries(items.map(i=>[i.id,label]))}))
+    toast(batchMode==='remedial'
+      ? `Pushed ${items.length} remedial quest${items.length===1?'':'s'} to Thought Canvas`
+      : `Notified ${items.length} student${items.length===1?'':'s'} — question sheet ready`)
+    setBatchMode(null)
+    setPicked([])
+  }
 
   return (
     <div className="app-shell">
@@ -197,7 +219,7 @@ export default function Dashboard(){
                 </div>
                 <span className="triage-count">91 <span style={{fontWeight:500,color:'var(--muted)',fontSize:11}}>Students</span></span>
               </div>
-              <div style={{height:28}} />
+              <button className="badge-approve badge-approve--orange" style={{alignSelf:'flex-end'}} onClick={()=>toast('Approved suggested grades for 91 students')}><IconCheck size={12}/> Approve Suggested Grades</button>
               {studentsGrowth.map(s=>(
                 <div key={s.id} className="student-card" onClick={()=>openThought(s)} role="button" tabIndex={0} onKeyDown={(e)=>{ if(e.key==='Enter') openThought(s)}}>
                   <div className="student-row">
@@ -229,10 +251,30 @@ export default function Dashboard(){
                 </div>
                 <span className="triage-count">27 <span style={{fontWeight:500,color:'var(--muted)',fontSize:11}}>Students</span></span>
               </div>
-              <div style={{height:28}} />
+
+              <div className="batch-bar">
+                <label className="batch-all">
+                  <input type="checkbox" checked={allPicked} onChange={toggleAll}
+                    aria-label="Select all flagged students" />
+                  {picked.length ? `${picked.length} selected` : 'Select all'}
+                </label>
+                <div className="batch-btns">
+                  <button className="batch-btn" disabled={!picked.length} onClick={()=>setBatchMode('remedial')}>
+                    <IconClipboardList size={12}/> Batch Assign Remedial Quest
+                  </button>
+                  <button className="batch-btn" disabled={!picked.length} onClick={()=>setBatchMode('defense')}>
+                    <IconChat size={12}/> Request Oral Defense Slot
+                  </button>
+                </div>
+              </div>
+
               {studentsFlagged.map(s=>(
                 <div key={s.id} className="student-card" onClick={()=>openThought(s)} role="button" tabIndex={0} onKeyDown={(e)=>{ if(e.key==='Enter') openThought(s)}}>
                   <div className="student-row">
+                    <input type="checkbox" className="pick-box" checked={picked.includes(s.id)}
+                      aria-label={`Select ${s.name}`}
+                      onClick={(e)=>e.stopPropagation()}
+                      onChange={()=>togglePick(s.id)} />
                     <img className="avatar" src={avatarFor(s.name)} alt="" />
                     <div style={{minWidth:0, flex:1}}>
                       <div className="student-name">{s.name}</div>
@@ -244,6 +286,7 @@ export default function Dashboard(){
                     </div>
                     <span className="tag tag--red" style={{maxWidth:110, whiteSpace:'pre-line', textAlign:'center', lineHeight:1.2, fontSize:9, display:'inline-flex', alignItems:'center', gap:4}}><IconAlertTriangle size={10}/> {s.flag}</span>
                   </div>
+                  {sentTo[s.id] && <div className="sent-row"><span className="sent-badge"><IconCheck size={9}/> {sentTo[s.id]}</span></div>}
                   <button className="inspect-btn" onClick={(e)=>{ e.stopPropagation(); openThought(s)}}>Inspect Thought Process <span style={{display:'inline-flex'}}><IconArrowRight size={12}/></span></button>
                 </div>
               ))}
@@ -274,6 +317,13 @@ export default function Dashboard(){
           fontSize:13, fontWeight:600, boxShadow:'0 8px 24px rgba(0,0,0,.2)', zIndex:50
         }}>{showToast}</div>
       )}
+
+      <BatchActionModal
+        mode={batchMode}
+        students={pickedStudents}
+        onClose={()=>setBatchMode(null)}
+        onConfirm={runBatch}
+      />
 
       <ThoughtProcessModal open={modalOpen} onClose={()=>setModalOpen(false)} student={selectedStudent} />
     </div>

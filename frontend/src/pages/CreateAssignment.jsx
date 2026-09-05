@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import {
   IconX, IconInfo, IconChevronDown, IconUploadCloud, IconCheck, IconBrain,
   IconTarget, IconLightbulb, IconAlertTriangle, IconRefresh, IconSave,
-  IconEye, IconArrowRight, IconMascot, IconBotSmall
+  IconEye, IconArrowRight, IconMascot, IconBotSmall,
+  IconLayers2, IconShieldCheck, IconBarChart2, IconEdit, IconSliders
 } from '../components/Icons.jsx'
 import CohortTopBar from '../components/CohortTopBar.jsx'
 import CohortSidebar from '../components/CohortSidebar.jsx'
+import { RUBRIC_PRESETS, getPreset, cloneCriteria } from '../rubrics.js'
 import './CreateAssignment.css'
 
 const COURSES = [
@@ -16,14 +18,17 @@ const COURSES = [
   'CS420 · Distributed Systems',
 ]
 
-/* The four reasoning signals PoT scores. `tone` drives the icon tile, the
-   slider accent and the matching band in the balance bar. */
-const RUBRIC = [
-  { key:'understanding', title:'Problem Understanding', sub:'Can identify constraints and assumptions',                 Icon:IconTarget,        tone:'#3B72F0' },
-  { key:'hypothesis',    title:'Hypothesis Quality',    sub:'Forms a clear, testable approach',                         Icon:IconLightbulb,     tone:'#8B5CF6' },
-  { key:'friction',      title:'Response to Friction',  sub:'Recognizes and investigates contradictions or edge cases',  Icon:IconAlertTriangle, tone:'#FF6B11' },
-  { key:'revision',      title:'Revision Quality',      sub:'Meaningfully updates the approach based on evidence',       Icon:IconRefresh,       tone:'#0E9F6B' },
-]
+/* Criterion glyphs, keyed the same way the Rubric Builder keys them. */
+const CRITERION_ICONS = {
+  target:    IconTarget,
+  lightbulb: IconLightbulb,
+  alert:     IconAlertTriangle,
+  refresh:   IconRefresh,
+  layers:    IconLayers2,
+  shield:    IconShieldCheck,
+  chart:     IconBarChart2,
+  edit:      IconEdit,
+}
 
 const INTENSITIES = [
   { key:'guided',   label:'Guided' },
@@ -51,14 +56,27 @@ export default function CreateAssignment(){
   const [course, setCourse] = useState(COURSES[0])
   const [description, setDescription] = useState('Design an algorithm that safely handles concurrent access to a shared resource.')
   const [file, setFile] = useState({ name:'CS211_Concurrency_Lecture.pdf', size:'4.8 MB' })
-  const [weights, setWeights] = useState({ understanding:25, hypothesis:25, friction:25, revision:25 })
+  const [rubricId, setRubricId] = useState(RUBRIC_PRESETS[0].id)
+  const [criteria, setCriteria] = useState(() => cloneCriteria(RUBRIC_PRESETS[0]))
+  const [tweaked, setTweaked] = useState(false)
   const [challengeFirst, setChallengeFirst] = useState(true)
   const [intensity, setIntensity] = useState('adaptive')
   const [menuOpen, setMenuOpen] = useState(false)
   const [toast, setToast] = useState('')
 
-  const total = Object.values(weights).reduce((a, b) => a + b, 0)
+  const preset = getPreset(rubricId)
+  const total = criteria.reduce((sum, c) => sum + c.weight, 0)
   const balanced = total === 100
+
+  const pickRubric = (id) => {
+    setRubricId(id)
+    setCriteria(cloneCriteria(getPreset(id)))
+    setTweaked(false)
+  }
+  const setWeight = (key, weight) => {
+    setCriteria(cs => cs.map(c => (c.key === key ? { ...c, weight } : c)))
+    setTweaked(true)
+  }
 
   const say = (msg) => {
     setToast(msg)
@@ -79,7 +97,7 @@ export default function CreateAssignment(){
     if(!name.trim()) return say('Give the assignment a name first')
     if(!description.trim()) return say('Add a description so PoT has context')
     if(!balanced) return say(`Rubric must total 100% — currently ${total}%`)
-    say('Published — 142 students will receive this assignment')
+    say(`Published with "${preset.name}"${tweaked ? ' (customised)' : ''} — 142 students notified`)
   }
 
   return (
@@ -138,24 +156,47 @@ export default function CreateAssignment(){
               <section className="ca-card">
                 <SectionHead n={3}>Reasoning Rubric</SectionHead>
                 <h3 className="ca-sub-title">What Should Good Thinking Look Like?</h3>
-                <p className="ca-sub-copy">Define the reasoning signals PoT should look for during the student&rsquo;s process.</p>
+                <p className="ca-sub-copy">Pick a rubric, then tune how much each reasoning signal counts.</p>
+
+                <label className="ca-field">
+                  <span className="ca-label">Rubric</span>
+                  <span className="ca-select-wrap">
+                    <select className="ca-input ca-select" value={rubricId} onChange={e => pickRubric(e.target.value)}>
+                      {RUBRIC_PRESETS.map(p => (
+                        <option key={p.id} value={p.id}>{p.name} — {p.note}</option>
+                      ))}
+                    </select>
+                    <span className="ca-select-chev"><IconChevronDown size={14}/></span>
+                  </span>
+                </label>
+
+                <div className="ca-rubric-meta">
+                  <span><IconSliders size={13}/> {criteria.length} criteria</span>
+                  {tweaked && <span className="ca-chip-custom">Customised</span>}
+                  <button type="button" className="ca-reset" onClick={() => pickRubric(rubricId)} disabled={!tweaked}>
+                    Reset to preset
+                  </button>
+                </div>
 
                 <div className="ca-rubric">
-                  {RUBRIC.map(({ key, title, sub, Icon, tone }) => (
-                    <div className="ca-rubric-row" key={key} style={{ '--tone': tone }}>
-                      <span className="ca-rubric-icon"><Icon size={16}/></span>
-                      <div className="ca-rubric-text">
-                        <strong>{title}</strong>
-                        <small>{sub}</small>
+                  {criteria.map(({ key, title, sub, icon, tone, weight }) => {
+                    const Icon = CRITERION_ICONS[icon] || IconTarget
+                    return (
+                      <div className="ca-rubric-row" key={key} style={{ '--tone': tone }}>
+                        <span className="ca-rubric-icon"><Icon size={16}/></span>
+                        <div className="ca-rubric-text">
+                          <strong>{title}</strong>
+                          <small>{sub}</small>
+                        </div>
+                        <input
+                          className="ca-range" type="range" min="0" max="100" step="5"
+                          value={weight} aria-label={`${title} weight`}
+                          onChange={e => setWeight(key, Number(e.target.value))}
+                        />
+                        <span className="ca-rubric-pct">{weight}%</span>
                       </div>
-                      <input
-                        className="ca-range" type="range" min="0" max="100" step="5"
-                        value={weights[key]} aria-label={`${title} weight`}
-                        onChange={e => setWeights(w => ({ ...w, [key]: Number(e.target.value) }))}
-                      />
-                      <span className="ca-rubric-pct">{weights[key]}%</span>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
 
                 <div className="ca-balance">
@@ -164,8 +205,8 @@ export default function CreateAssignment(){
                     <span className={`ca-balance__total ${balanced ? '' : 'is-off'}`}>{total}%</span>
                   </div>
                   <div className="ca-balance__bar">
-                    {RUBRIC.map(({ key, tone }) => (
-                      <i key={key} style={{ flexGrow: weights[key], background: tone }} />
+                    {criteria.map(({ key, tone, weight }) => (
+                      <i key={key} style={{ flexGrow: weight, background: tone }} />
                     ))}
                   </div>
                   <div className="ca-balance__scale">

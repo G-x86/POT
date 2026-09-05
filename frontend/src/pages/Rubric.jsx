@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react'
 import {
-  IconBot, IconBell, IconLayoutGrid, IconFileText, IconBarChart2,
-  IconClipboardList, IconMessageCircle, IconShieldCheck, IconSettings,
-  IconInfo, IconChevronDown, IconMenu, IconX, IconDownload, IconCheck,
+  IconFileText, IconBarChart2, IconClipboardList, IconShieldCheck,
+  IconInfo, IconChevronDown, IconX, IconDownload, IconCheck,
   IconSparkles, IconClock, IconTarget, IconAward, IconSliders, IconLayers2,
   IconPlus, IconMinus, IconTrash, IconCopy, IconEdit, IconGrip, IconSave,
   IconChevronRight, IconCheckCircle, IconAlertTriangle
 } from '../components/Icons.jsx'
+import CohortTopBar from '../components/CohortTopBar.jsx'
+import CohortSidebar from '../components/CohortSidebar.jsx'
 
 const INITIAL = [
   {
@@ -131,72 +132,10 @@ export default function Rubric(){
 
   return (
     <div className="app-shell">
-      {/* topbar — reuse dashboard style */}
-      <header className="topbar">
-        <div className="topbar__left">
-          <button className="hamburger" aria-label="menu" onClick={()=>setMenuOpen(v=>!v)}>
-            {menuOpen ? <IconX size={16}/> : <IconMenu size={16}/>}
-          </button>
-          <div className="brand">
-            <div className="brand__icon"><IconBot size={20}/></div>
-            <div>
-              <div className="brand__name">PoT</div>
-              <div className="brand__sub">Process of Thinking</div>
-            </div>
-          </div>
-        </div>
-        <div className="topbar__center">
-          <div className="select-pill">
-            <div className="select-pill__label">Course</div>
-            <div className="select-pill__value"><span>CS211: Algorithm Design</span><span className="chev"><IconChevronDown size={14}/></span></div>
-          </div>
-          <div className="select-pill">
-            <div className="select-pill__label">Assignment</div>
-            <div className="select-pill__value"><span>Homework 03 — Concurrent Algorithms</span><span className="chev"><IconChevronDown size={14}/></span></div>
-          </div>
-          <div className="status-pill">
-            <div className="status-pill__label">Rubric Status</div>
-            <div className="status-pill__value"><b style={{color: isBalanced ? '#0E9F6B' : '#E53E3E'}}>{isBalanced ? 'Balanced' : `${total}%`}</b> <span style={{color:'var(--text)'}}>· {criteria.length} criteria · {isBalanced ? 'Ready to publish' : 'Weights must total 100%'}</span></div>
-          </div>
-        </div>
-        <div className="topbar__right">
-          <button className="icon-btn" onClick={()=>showToast('Notifications — Coming soon')} aria-label="notifications">
-            <span style={{color:'var(--text)'}}><IconBell size={17}/></span>
-            <span className="badge">8</span>
-          </button>
-          <div className="profile">
-            <img src={avatarFor('Dr. Nattapong K.')} alt="Dr" />
-            <div style={{display:'flex', flexDirection:'column'}}>
-              <span className="profile__name">Dr. Nattapong K.</span>
-              <span className="profile__role">Instructor</span>
-            </div>
-            <span className="chev" style={{marginLeft:2, display:'grid'}}><IconChevronDown size={12}/></span>
-          </div>
-        </div>
-      </header>
-
-      <div className="mobile-top-selects">
-        <div className="select-pill"><div className="select-pill__label">Course</div><div className="select-pill__value"><span>CS211: Algorithm Design</span><span className="chev"><IconChevronDown size={14}/></span></div></div>
-        <div className="select-pill"><div className="select-pill__label">Assignment</div><div className="select-pill__value"><span>Homework 03 — Concurrent Algorithms</span><span className="chev"><IconChevronDown size={14}/></span></div></div>
-        <div className="status-pill"><div className="status-pill__label">Rubric Status</div><div className="status-pill__value"><b style={{color: isBalanced ? '#0E9F6B' : '#E53E3E'}}>{isBalanced ? 'Balanced 100%' : `${total}%`}</b> · {criteria.length} criteria</div></div>
-      </div>
+      <CohortTopBar menuOpen={menuOpen} onToggleMenu={()=>setMenuOpen(v=>!v)} onToast={showToast} />
 
       <div className="body-row">
-        <aside className={`sidebar ${menuOpen?'open':''}`}>
-          <button className="nav-item" onClick={()=>showToast('Cohort — go to /dashboard')}><span className="nav-item__icon"><IconLayoutGrid size={16}/></span>Cohort</button>
-          <button className="nav-item" onClick={()=>showToast('Submissions — Coming soon')}><span className="nav-item__icon"><IconFileText size={16}/></span>Submissions</button>
-          <button className="nav-item" onClick={()=>showToast('Analytics — Coming soon')}><span className="nav-item__icon"><IconBarChart2 size={16}/></span>Analytics</button>
-          <button className="nav-item active"><span className="nav-item__icon"><IconClipboardList size={16}/></span>Rubric</button>
-          <button className="nav-item" onClick={()=>showToast('Questions — Coming soon')}><span className="nav-item__icon"><IconMessageCircle size={16}/></span>Questions</button>
-          <button className="nav-item" onClick={()=>showToast('Integrity — Coming soon')}><span className="nav-item__icon"><IconShieldCheck size={16}/></span>Integrity</button>
-          <button className="nav-item" onClick={()=>showToast('Settings — Coming soon')}><span className="nav-item__icon"><IconSettings size={16}/></span>Settings</button>
-          <div className="ai-box">
-            <div style={{width:52,height:52,borderRadius:12,background:'#FFF6EE',border:'1px solid #FFE1C2',display:'grid',placeItems:'center', color:'#FF6B11'}}><IconSparkles size={20}/></div>
-            <div className="ai-label">AI Assistant<br/>Socratic v2.1</div>
-            <div className="online"><i/> Online</div>
-          </div>
-        </aside>
-        {menuOpen && <div className="drawer" onClick={()=>setMenuOpen(false)} />}
+        <CohortSidebar open={menuOpen} onToast={showToast} onClose={()=>setMenuOpen(false)} />
 
         <main className="main">
           <div className="page-head" style={{alignItems:'center'}}>
