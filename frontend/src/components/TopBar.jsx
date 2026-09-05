@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { course, student } from '../data.js';
-import { IconStats, IconTrophy, IconBell, IconChevron, IconSpark } from './PotIcons.jsx';
+import { IconStats, IconTrophy, IconBell, IconChevron, IconSpark, IconHistory } from './PotIcons.jsx';
 import './TopBar.css';
 
 const ROUNDS = 3;
@@ -28,8 +28,15 @@ function Logo() {
 export default function TopBar({ onGenerate, generating }) {
   const [selected, setSelected] = useState(course.options[0]);
   const [open, setOpen] = useState(false);
-  const [alerts, setAlerts] = useState(3);
+  const bellWrapRef = useRef(null);
   const wrapRef = useRef(null);
+  const [bellOpen, setBellOpen] = useState(false);
+  const [notifs, setNotifs] = useState([
+    { id:'n1', title:'การบ้านใหม่: A4 Distributed Consensus', desc:'อาจารย์เพิ่งปล่อย A4 — เปิดให้เริ่มได้หลังส่ง A3', time:'2 ชม.ที่แล้ว', tone:'brand', unread:true },
+    { id:'n2', title:'A3 ได้รับการตรวจแล้ว', desc:'Cache Eviction Policy — รอผู้สอนตรวจรายงาน PoT', time:'เมื่อวาน', tone:'warn', unread:true },
+    { id:'n3', title:'A2 ต้องแก้อีกนิด', desc:'Concurrent Task Scheduler — เหลือรอบวิเคราะห์ประสิทธิภาพ', time:'3 วันที่แล้ว', tone:'ok', unread:true },
+  ]);
+  const alerts = notifs.filter(n=>n.unread).length;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -39,6 +46,19 @@ export default function TopBar({ onGenerate, generating }) {
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
   }, [open]);
+
+  useEffect(() => {
+    if (!bellOpen) return undefined;
+    const close = (e) => {
+      if (bellWrapRef.current && !bellWrapRef.current.contains(e.target)) setBellOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', (ev)=>{ if(ev.key==='Escape') setBellOpen(false) });
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', (ev)=>{ if(ev.key==='Escape') setBellOpen(false) });
+    };
+  }, [bellOpen]);
 
   return (
     <header className="tb">
@@ -111,15 +131,57 @@ export default function TopBar({ onGenerate, generating }) {
         <button type="button" className="pot-icon-btn" aria-label="Achievements">
           <IconTrophy />
         </button>
-        <button
-          type="button"
-          className="pot-icon-btn tb-bell"
-          aria-label={`Notifications, ${alerts} unread`}
-          onClick={() => setAlerts(0)}
-        >
-          <IconBell />
-          {alerts > 0 && <i className="tb-badge">{alerts}</i>}
-        </button>
+        <div className="tb-bell-wrap" ref={bellWrapRef}>
+          <button
+            type="button"
+            className={`pot-icon-btn tb-bell ${bellOpen?'is-open':''}`}
+            aria-label={`Notifications, ${alerts} unread`}
+            aria-expanded={bellOpen}
+            aria-haspopup="dialog"
+            onClick={() => setBellOpen(v=>!v)}
+          >
+            <IconBell />
+            {alerts > 0 && <i className="tb-badge">{alerts}</i>}
+          </button>
+          {bellOpen && (
+            <div className="tb-notif" role="dialog" aria-label="Notifications">
+              <div className="tb-notif__head">
+                <strong>การแจ้งเตือน</strong>
+                <span className="tb-notif__count">{alerts>0? `${alerts} ใหม่` : 'ไม่มีใหม่'}</span>
+                <button
+                  type="button"
+                  className="tb-notif__action"
+                  onClick={()=> setNotifs(ns=> ns.map(n=>({...n, unread:false})))}
+                  disabled={alerts===0}
+                >อ่านทั้งหมด</button>
+              </div>
+              <ul className="tb-notif__list">
+                {notifs.map((n,i)=>(
+                  <li
+                    key={n.id}
+                    className={`tb-notif__item ${n.unread?'is-unread':''}`}
+                    style={{'--d':`${80+i*70}ms`}}
+                    onClick={()=> setNotifs(ns=> ns.map(x=> x.id===n.id? {...x, unread:false}:x))}
+                  >
+                    <span className="tb-notif__icon" data-tone={n.tone}>
+                      {n.tone==='brand'? <IconSpark size={14}/> : n.tone==='warn'? <IconHistory size={14}/> : <IconTrophy size={14}/>}
+                    </span>
+                    <span className="tb-notif__body">
+                      <span className="tb-notif__title">{n.title}</span>
+                      <span className="tb-notif__desc">{n.desc}</span>
+                      <span className="tb-notif__time">{n.time}</span>
+                    </span>
+                    {n.unread && <i className="tb-notif__dot" aria-hidden/>}
+                  </li>
+                ))}
+              </ul>
+              <div className="tb-notif__foot">
+                <span>นักเรียนจะเห็นการบ้านใหม่ตรงนี้ทันทีที่อาจารย์ปล่อย</span>
+                <button type="button" className="tb-notif__link" onClick={()=> setBellOpen(false)}>ปิด</button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="tb-divider pot-enter" style={{ '--d': '280ms' }} />

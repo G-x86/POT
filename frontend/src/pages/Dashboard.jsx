@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   IconBrain, IconInfo, IconChevronDown, IconDownload,
   IconMoreVertical, IconCheck, IconTrendingUp, IconAlertTriangle,
@@ -32,6 +33,7 @@ function avatarFor(name){
 }
 
 export default function Dashboard(){
+  const navigate=useNavigate()
   const [menuOpen,setMenuOpen]=useState(false)
   const [showToast,setShowToast]=useState('')
   const [modalOpen,setModalOpen]=useState(false)
@@ -305,7 +307,7 @@ export default function Dashboard(){
               <div className="stat-mini"><i><IconFlag size={14}/></i><div><label>Friction Points</label><strong>327 <span style={{display:'inline-flex',alignItems:'center',gap:2}}><IconArrowUp size={10}/> 9%</span></strong></div></div>
               <div className="stat-mini"><i><IconCheckCircle size={14}/></i><div><label>Resolution Rate</label><strong>72% <span style={{display:'inline-flex',alignItems:'center',gap:2}}><IconArrowUp size={10}/> 10%</span></strong></div></div>
             </div>
-            <a className="link-orange" href="#" onClick={(e)=>{e.preventDefault(); toast('Full Analytics — Coming soon')}}>View Full Analytics <span style={{display:'inline-flex'}}><IconChevronRight size={14}/></span></a>
+            <a className="link-orange" href="#" onClick={(e)=>{e.preventDefault(); navigate('/analytics')}}>View Full Analytics <span style={{display:'inline-flex'}}><IconChevronRight size={14}/></span></a>
           </div>
         </main>
       </div>

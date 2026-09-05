@@ -12,7 +12,7 @@ const NAV = [
   { key:'cohort',      label:'Cohort',      Icon:IconLayoutGrid,    to:'/dashboard' },
   { key:'history',     label:'History',     Icon:IconHistory,       to:'/history' },
   { key:'assignments', label:'Assignments', Icon:IconFileText,      to:'/assignments' },
-  { key:'analytics',   label:'Analytics',   Icon:IconBarChart2 },
+  { key:'analytics',   label:'Analytics',   Icon:IconBarChart2,     to:'/analytics' },
   { key:'rubric',      label:'Rubric',      Icon:IconClipboardList, to:'/rubric' },
   { key:'questions',   label:'Questions',   Icon:IconMessageCircle },
   { key:'integrity',   label:'Integrity',   Icon:IconShieldCheck },
