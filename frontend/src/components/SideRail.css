@@ -1,0 +1,180 @@
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0 12px;
+  border-right: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+}
+
+.rail-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  align-items: center;
+  flex: 1;
+}
+
+/* One indicator that slides between items instead of five separate states */
+.rail-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 58px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--brand-hi), var(--brand));
+  transform: translateY(calc(var(--i) * 62px));
+  transition: transform 0.42s var(--spring);
+}
+
+.rail-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 62px;
+  height: 58px;
+  border-radius: 13px;
+  color: var(--ink-3);
+  opacity: 0;
+  animation: pot-slide-left 0.55s var(--ease) forwards;
+  animation-delay: var(--d, 0ms);
+  transition: color 0.2s, background 0.2s;
+}
+.rail-item:hover { color: var(--ink); background: var(--surface-3); }
+.rail-item-on { color: var(--brand); }
+.rail-item-on:hover { background: var(--brand-tint); }
+
+.rail-glyph {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  transition: transform 0.32s var(--spring);
+}
+.rail-item:hover .rail-glyph { transform: translateY(-2px) scale(1.08); }
+.rail-item-on .rail-glyph { transform: scale(1.06); }
+
+.rail-label {
+  font-size: 9.5px;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: 0.005em;
+  padding: 0 3px;
+}
+
+/* AI tutor presence ------------------------------------------------------ */
+.rail-tutor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 62px;
+  padding: 8px 0 6px;
+  border-radius: 13px;
+  opacity: 0;
+  animation: pot-rise 0.6s var(--ease) forwards;
+  animation-delay: var(--d, 0ms);
+  transition: background 0.2s;
+}
+.rail-tutor:hover { background: var(--surface-3); }
+
+.rail-tutor-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(150deg, #2b3140, #171b24);
+  color: #ffd7c2;
+  animation: pot-bob 4.2s ease-in-out infinite;
+}
+.rail-tutor-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--brand);
+  opacity: 0;
+  animation: pot-halo 3.4s var(--ease) infinite;
+}
+.rail-tutor-dot {
+  position: absolute;
+  right: -3px; bottom: -3px;
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: var(--resolution);
+  border: 2.5px solid var(--surface);
+  animation: pot-breathe 2.4s ease-in-out infinite;
+}
+.rail-tutor-name { font-size: 10px; font-weight: 600; color: var(--ink-2); margin-top: 4px; }
+.rail-tutor-state { font-size: 9px; color: var(--resolution); }
+
+/* Phones: the rail becomes a bottom bar ---------------------------------- */
+@media (max-width: 900px) {
+  .rail {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 60;
+    flex-direction: row;
+    gap: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-right: none;
+    border-top: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 -6px 24px -18px rgba(27, 30, 37, 0.5);
+  }
+  .rail-list {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 0;
+  }
+  /* Five items across the row, so the marker rides one fifth of the list */
+  .rail-marker {
+    top: auto;
+    bottom: -6px;
+    left: 0;
+    width: 20%;
+    height: 3px;
+    border-radius: 0;
+    background: none;
+    transform: translateX(calc(var(--i) * 100%));
+    transition: transform 0.42s var(--spring);
+  }
+  .rail-marker::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 26px;
+    height: 3px;
+    margin-left: -13px;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(90deg, var(--brand-hi), var(--brand));
+  }
+  .rail-item { width: 100%; max-width: 76px; height: 50px; }
+  .rail-label { font-size: 9px; }
+  .rail-tutor {
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+    width: auto;
+    padding: 0 10px 0 6px;
+    margin-left: 4px;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .rail-tutor-face { width: 32px; height: 32px; border-radius: 10px; }
+  .rail-tutor-name { margin-top: 0; }
+  .rail-tutor-state { display: none; }
+}
+
+@media (max-width: 420px) {
+  .rail-tutor-name { display: none; }
+  .rail-tutor { padding: 0 6px; }
+}

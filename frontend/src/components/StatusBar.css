@@ -1,0 +1,82 @@
+.sb {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 9px 18px;
+  margin: 8px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--sh-1);
+  flex: none;
+}
+
+.sb-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: pot-rise 0.55s var(--ease) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+.sb-glyph {
+  display: grid;
+  place-items: center;
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  background: var(--surface-3);
+  color: var(--ink-3);
+  flex: none;
+}
+.sb-glyph-brand { background: var(--brand-tint); color: var(--brand); }
+.sb-glyph-ok { background: var(--resolution-tint); color: var(--resolution); }
+
+.sb-text { display: flex; flex-direction: column; line-height: 1.25; }
+.sb-label { font-size: 10px; color: var(--ink-3); }
+.sb-value { font-size: 12px; font-weight: 600; color: var(--ink); }
+
+.sb-clock { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.sb-tick { display: inline-block; animation: sb-tick 0.4s var(--ease); }
+@keyframes sb-tick {
+  from { transform: translateY(-45%); opacity: 0.2; }
+  to   { transform: none; opacity: 1; }
+}
+
+.sb-saving { color: var(--brand); }
+.sb-saving::after {
+  content: '';
+  display: inline-block;
+  width: 5px; height: 5px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--brand);
+  vertical-align: middle;
+  animation: pot-breathe 0.7s ease-in-out infinite;
+}
+
+.sb-signal { position: relative; overflow: hidden; }
+.sb-signal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  transform: translateX(-120%);
+  animation: pot-shimmer 5s var(--ease) infinite;
+}
+
+/* Responsive ------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .sb { gap: 16px; overflow-x: auto; }
+  .sb-item { flex: none; }
+}
+
+@media (max-width: 900px) {
+  .sb {
+    gap: 14px;
+    margin: 10px 12px calc(78px + env(safe-area-inset-bottom));
+    padding: 9px 12px;
+  }
+  .sb .pot-spacer { display: none; }
+}

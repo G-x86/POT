@@ -1,0 +1,423 @@
+/* ==========================================================================
+   PoT — Process of Thinking. Design tokens, reset, motion library, shell.
+   ========================================================================== */
+
+:root {
+  /* Surfaces: warm paper, so the white panels read as sheets laid on a desk */
+  --bg: #f2efe9;
+  --bg-deep: #e9e4db;
+  --surface: #ffffff;
+  --surface-2: #fbf9f5;
+  --surface-3: #f4f1ec;
+
+  /* Ink */
+  --ink: #1b1e25;
+  --ink-2: #4d5464;
+  --ink-3: #8b91a0;
+  --ink-4: #b3b8c4;
+
+  --line: #e8e3da;
+  --line-2: #f0ece5;
+
+  /* Brand */
+  --brand: #f0531c;
+  --brand-hi: #ff8a3d;
+  --brand-deep: #c93c0d;
+  --brand-tint: #fdece4;
+
+  /* Semantic node colors — each one means something in the graph */
+  --start: #3b72f0;
+  --start-tint: #eaf1fe;
+  --friction: #e0951a;
+  --friction-tint: #fdf4e3;
+  --resolution: #16a56a;
+  --resolution-tint: #e7f7ef;
+  --dead: #e5484d;
+  --dead-tint: #fdedec;
+  --planned: #98a0b0;
+  --planned-tint: #f2f3f6;
+
+  --r-xl: 20px;
+  --r-lg: 15px;
+  --r-md: 11px;
+  --r-sm: 8px;
+
+  --sh-1: 0 1px 2px rgba(27, 30, 37, 0.05);
+  --sh-2: 0 2px 6px rgba(27, 30, 37, 0.06), 0 10px 24px -14px rgba(27, 30, 37, 0.22);
+  --sh-3: 0 6px 16px rgba(27, 30, 37, 0.08), 0 24px 48px -24px rgba(27, 30, 37, 0.3);
+
+  --rail: 74px;
+  --ease: cubic-bezier(0.22, 0.68, 0.28, 1);
+  --spring: cubic-bezier(0.2, 1.3, 0.4, 1);
+
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Anuphan, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; padding: 0; }
+h1, h2, h3, h4, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb {
+  background: #dcd6cc;
+  border-radius: 20px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: #c8c1b5; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ==========================================================================
+   Motion library
+   ========================================================================== */
+
+@keyframes pot-rise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pot-slide-left {
+  from { opacity: 0; transform: translate3d(-16px, 0, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pot-slide-right {
+  from { opacity: 0; transform: translate3d(16px, 0, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pot-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pot-pop {
+  0%   { opacity: 0; transform: scale(0.82) translateY(10px); }
+  70%  { opacity: 1; transform: scale(1.035) translateY(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes pot-draw { to { stroke-dashoffset: 0; } }
+@keyframes pot-flow { to { stroke-dashoffset: -28; } }
+@keyframes pot-halo {
+  0%   { opacity: 0.5; transform: scale(1); }
+  70%  { opacity: 0; transform: scale(1.85); }
+  100% { opacity: 0; transform: scale(1.85); }
+}
+@keyframes pot-breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.78); }
+}
+@keyframes pot-shimmer {
+  from { transform: translateX(-120%); }
+  to   { transform: translateX(240%); }
+}
+@keyframes pot-sheen {
+  0%   { transform: translateX(-160%) skewX(-18deg); }
+  55%  { transform: translateX(320%) skewX(-18deg); }
+  100% { transform: translateX(320%) skewX(-18deg); }
+}
+@keyframes pot-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+@keyframes pot-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+  30%           { transform: translateY(-4px); opacity: 1; }
+}
+@keyframes pot-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  33%  { transform: translate3d(4%, -3%, 0) scale(1.08); }
+  66%  { transform: translate3d(-3%, 3%, 0) scale(0.96); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes pot-spin { to { transform: rotate(360deg); } }
+@keyframes pot-scan {
+  0%   { opacity: 0; transform: translateY(-10%); }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(110%); }
+}
+@keyframes pot-fire {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.055); box-shadow: 0 0 0 7px var(--fire-tint), 0 18px 30px -16px var(--fire); }
+  100% { transform: scale(1); }
+}
+
+/* Entrance helper: elements set --d for stagger */
+.pot-enter {
+  opacity: 0;
+  animation: pot-rise 0.72s var(--ease) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ==========================================================================
+   Shell
+   ========================================================================== */
+
+.pot-shell {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Slow warm light behind the paper — the only ambient motion on the page */
+.pot-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pot-ambient span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.5;
+  animation: pot-drift 26s var(--ease) infinite;
+}
+.pot-ambient span:nth-child(1) {
+  width: 46vw; height: 46vw; left: -10vw; top: -12vw;
+  background: radial-gradient(circle, rgba(240, 83, 28, 0.16), transparent 70%);
+}
+.pot-ambient span:nth-child(2) {
+  width: 40vw; height: 40vw; right: -8vw; top: 22vh;
+  background: radial-gradient(circle, rgba(59, 114, 240, 0.13), transparent 70%);
+  animation-duration: 34s; animation-direction: reverse;
+}
+.pot-ambient span:nth-child(3) {
+  width: 34vw; height: 34vw; left: 32vw; bottom: -14vw;
+  background: radial-gradient(circle, rgba(22, 165, 106, 0.1), transparent 70%);
+  animation-duration: 40s;
+}
+
+.pot-body {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.pot-work {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.pot-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: 14px;
+  padding: 14px 16px 4px;
+  min-height: 0;
+}
+
+.pot-panel {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-2);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pot-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line-2);
+  flex: none;
+}
+.pot-panel-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.pot-hint {
+  display: grid;
+  place-items: center;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-4);
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 600;
+  flex: none;
+}
+.pot-spacer { flex: 1; }
+
+.pot-tabs { display: none; }
+
+/* Toast: the one confirmation the generate action produces */
+.pot-toast-slot {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 80;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pot-toast {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px 11px 12px;
+  border-radius: 14px;
+  background: #1b1e25;
+  color: #f5f2ee;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 18px 40px -18px rgba(27, 30, 37, 0.7);
+  animation: pot-toast-in 0.5s var(--spring) forwards;
+}
+@keyframes pot-toast-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.94); }
+  to   { opacity: 1; transform: none; }
+}
+.pot-toast-mark {
+  display: grid;
+  place-items: center;
+  width: 24px; height: 24px;
+  border-radius: 8px;
+  background: var(--resolution);
+  color: #fff;
+  flex: none;
+}
+
+/* Small shared bits */
+.pot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pot-live {
+  background: var(--resolution-tint);
+  color: #0f7d50;
+}
+.pot-live i {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--resolution);
+  animation: pot-breathe 1.8s ease-in-out infinite;
+}
+
+.pot-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: transform 0.18s var(--spring), border-color 0.18s, color 0.18s, box-shadow 0.18s;
+}
+.pot-ghost-btn:hover {
+  border-color: var(--ink-4);
+  color: var(--ink);
+  transform: translateY(-1px);
+  box-shadow: var(--sh-1);
+}
+.pot-ghost-btn:active { transform: translateY(0) scale(0.97); }
+
+.pot-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  transition: background 0.18s, color 0.18s, transform 0.18s var(--spring);
+}
+.pot-icon-btn:hover { background: var(--surface-3); color: var(--ink); transform: translateY(-1px); }
+.pot-icon-btn:active { transform: scale(0.92); }
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+  .pot-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+}
+
+@media (max-width: 900px) {
+  .pot-shell { height: auto; min-height: 100dvh; overflow: visible; }
+  .pot-body { grid-template-columns: 1fr; }
+  .pot-work { grid-template-rows: auto auto auto; }
+
+  .pot-panels {
+    grid-template-columns: 1fr;
+    padding: 12px 12px 0;
+    gap: 12px;
+  }
+  .pot-panel { border-radius: var(--r-lg); }
+
+  /* Panels become a segmented switcher on phones */
+  .pot-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin: 12px 12px 0;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+  }
+  .pot-tab {
+    height: 36px;
+    border-radius: var(--r-md);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-3);
+    transition: color 0.2s, background 0.28s var(--ease);
+  }
+  .pot-tab[aria-selected='true'] {
+    color: #fff;
+    background: linear-gradient(135deg, var(--brand-hi), var(--brand));
+    box-shadow: 0 6px 14px -8px var(--brand);
+  }
+  .pot-panel[data-hidden='true'] { display: none; }
+  .pot-toast-slot { bottom: calc(84px + env(safe-area-inset-bottom)); width: calc(100% - 24px); }
+  .pot-toast { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .pot-enter { opacity: 1; }
+}
