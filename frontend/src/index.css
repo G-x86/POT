@@ -152,11 +152,6 @@ ul, ol { padding: 0; list-style: none; }
   88%  { opacity: 1; }
   100% { opacity: 0; transform: translateY(110%); }
 }
-@keyframes pot-fire {
-  0%   { transform: scale(1); }
-  35%  { transform: scale(1.055); box-shadow: 0 0 0 7px var(--fire-tint), 0 18px 30px -16px var(--fire); }
-  100% { transform: scale(1); }
-}
 
 /* Entrance helper: elements set --d for stagger */
 .pot-enter {
@@ -415,8 +410,10 @@ ul, ol { padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
   .pot-enter { opacity: 1; }

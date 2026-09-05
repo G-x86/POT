@@ -6,7 +6,7 @@ import {
   IconShield,
   IconCloud,
   IconWifi,
-} from './icons.jsx';
+} from './PotIcons.jsx';
 import './StatusBar.css';
 
 const pad = (n) => String(n).padStart(2, '0');

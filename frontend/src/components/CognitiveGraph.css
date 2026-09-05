@@ -121,8 +121,6 @@
   animation: pot-pop 0.62s var(--spring) forwards;
   animation-delay: var(--d, 0ms);
   transition: transform 0.26s var(--spring), box-shadow 0.26s, border-color 0.2s;
-  --fire: var(--nc);
-  --fire-tint: rgba(0, 0, 0, 0.06);
 }
 .cg-node:hover {
   transform: translateY(-3px);
@@ -135,8 +133,6 @@
   box-shadow: 0 0 0 3px var(--nring), var(--sh-2);
   z-index: 3;
 }
-.cg-node-fresh { animation: pot-pop 0.6s var(--spring) forwards; }
-
 .cg-node[data-kind='start']      { --nc: var(--start);      --nt: #fff;              --nb: #d5e2fb; --nring: rgba(59, 114, 240, 0.16); }
 .cg-node[data-kind='friction']   { --nc: var(--friction);   --nt: var(--friction-tint); --nb: #f0ddb4; --nring: rgba(224, 149, 26, 0.18); }
 .cg-node[data-kind='resolution'] { --nc: var(--resolution); --nt: var(--resolution-tint); --nb: #bfe6d3; --nring: rgba(22, 165, 106, 0.18); }
@@ -194,15 +190,30 @@
 .cg-node[data-kind='dead'] .cg-node-flag { color: var(--dead); }
 .cg-node-solved { color: #fff; background: var(--resolution); }
 
-/* The generate sequence fires the chain node by node */
-.cg-view-firing .cg-node {
-  animation: pot-fire 0.62s var(--ease) both;
+/* The generate sequence fires the chain node by node.
+   The pulse lives on its own overlay so it never replaces the entrance animation. */
+.cg-node-fire {
+  /* the padding box is the containing block, so -1px lands on the border edge */
+  position: absolute;
+  inset: -1px;
+  border-radius: 13px;
+  border: 2px solid var(--nc);
+  opacity: 0;
+  pointer-events: none;
+}
+.cg-view-firing .cg-node-fire {
+  animation: cg-fire 0.72s var(--ease) both;
   animation-delay: var(--fd, 0ms);
 }
-.cg-view-firing .cg-edge { animation: cg-redraw 1s var(--ease) forwards; }
-@keyframes cg-redraw {
-  0%   { stroke-dashoffset: 1; }
-  100% { stroke-dashoffset: 0; }
+@keyframes cg-fire {
+  0%   { opacity: 0; transform: scale(1); }
+  28%  { opacity: 1; transform: scale(1.035); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+.cg-view-firing .cg-edges { animation: cg-edges-glow 1.5s var(--ease); }
+@keyframes cg-edges-glow {
+  0%, 100% { filter: none; }
+  45%      { filter: saturate(1.7) brightness(1.04); }
 }
 
 /* Canvas controls -------------------------------------------------------- */
@@ -305,7 +316,7 @@
 }
 .cg-depth .cg-side-title { text-align: left; }
 
-.cg-ring { position: relative; width: 96px; margin: 0 auto 5px; }
+.cg-ring { position: relative; width: 88px; margin: 0 auto 5px; }
 .cg-ring svg { width: 100%; display: block; transform: rotate(-90deg); }
 .cg-ring-track { fill: none; stroke: #e9e4dc; stroke-width: 9; }
 .cg-ring-value {
@@ -327,7 +338,7 @@
   gap: 1px;
 }
 .cg-ring-read strong {
-  font-size: 25px;
+  font-size: 23px;
   font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -344,10 +355,10 @@
 .cg-metrics { display: flex; flex-direction: column; gap: 8px; }
 .cg-metric {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
   gap: 9px;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
@@ -357,8 +368,8 @@
 .cg-metric-glyph {
   display: grid;
   place-items: center;
-  width: 32px; height: 32px;
-  border-radius: 10px;
+  width: 30px; height: 30px;
+  border-radius: 9px;
   background: var(--brand-tint);
   color: var(--brand);
 }

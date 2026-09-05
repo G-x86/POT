@@ -4,7 +4,7 @@ import SideRail from './components/SideRail.jsx';
 import Workspace from './components/Workspace.jsx';
 import CognitiveGraph from './components/CognitiveGraph.jsx';
 import StatusBar from './components/StatusBar.jsx';
-import { IconCheck } from './components/icons.jsx';
+import { IconCheck } from './components/PotIcons.jsx';
 
 export default function App() {
   const [section, setSection] = useState('canvas');

@@ -6,7 +6,7 @@ import {
   IconResources,
   IconSettings,
   IconBot,
-} from './icons.jsx';
+} from './PotIcons.jsx';
 import './SideRail.css';
 
 export const navItems = [

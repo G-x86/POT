@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { course, student } from '../data.js';
-import { IconStats, IconTrophy, IconBell, IconChevron, IconSpark } from './icons.jsx';
+import { IconStats, IconTrophy, IconBell, IconChevron, IconSpark } from './PotIcons.jsx';
 import './TopBar.css';
 
 const ROUNDS = 3;

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { assignment, dialogue } from '../data.js';
-import { IconChevron, IconAlert, IconMic, IconSend, IconBot } from './icons.jsx';
+import { IconChevron, IconAlert, IconMic, IconSend, IconBot } from './PotIcons.jsx';
 import './Workspace.css';
 
 const TUTOR_REPLIES = [

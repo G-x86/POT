@@ -12,7 +12,7 @@ import {
   IconRoute,
   IconShield,
   IconSpark,
-} from './icons.jsx';
+} from './PotIcons.jsx';
 import './CognitiveGraph.css';
 
 const PLANE_W = 520;
@@ -296,7 +296,6 @@ export default function CognitiveGraph({ pulse }) {
                 className={[
                   'cg-node',
                   active === n.id ? 'cg-node-on' : '',
-                  n.fresh ? 'cg-node-fresh' : '',
                 ]
                   .join(' ')
                   .trim()}
@@ -311,11 +310,17 @@ export default function CognitiveGraph({ pulse }) {
                 onMouseEnter={() => setHover(n.id)}
                 onMouseLeave={() => setHover(null)}
                 onClick={() => setActive(n.id)}
-                onKeyDown={(e) => e.key === 'Enter' && setActive(n.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActive(n.id);
+                  }
+                }}
                 tabIndex={0}
                 role="button"
                 aria-pressed={active === n.id}
               >
+                <span className="cg-node-fire" aria-hidden="true" />
                 <span className="cg-node-badge">{n.id}</span>
                 {n.flag && (
                   <span className="cg-node-flag">
