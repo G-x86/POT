@@ -14,6 +14,7 @@ export const navItems = [
   { id: 'canvas', label: 'Thought Canvas', Icon: IconCanvas },
   { id: 'progress', label: 'Progress', Icon: IconProgress },
   { id: 'history', label: 'History', Icon: IconHistory },
+  { id: 'courses', label: 'Courses', Icon: IconResources, to: '/registration' },
   { id: 'resources', label: 'Resources', Icon: IconResources },
   { id: 'settings', label: 'Settings', Icon: IconSettings },
 ];
@@ -21,10 +22,10 @@ export const navItems = [
 export default function SideRail({ active, onChange }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  // when on /history, keep the History glyph lit even though pot-shell is not mounted
-  // inside pot-shell, active comes from section state; on /history route it comes from pathname
-  const isHistoryRoute = pathname === '/history'
-  const effectiveActive = isHistoryRoute ? 'history' : active
+  // keep glyph lit when on standalone routes (history, registration) even though pot-shell is not the active section
+  const routeToId = { '/history': 'history', '/registration': 'courses', '/courses': 'courses' }
+  const routeActive = routeToId[pathname]
+  const effectiveActive = routeActive || active
   const index = Math.max(0, navItems.findIndex((n) => n.id === effectiveActive));
 
   return (
