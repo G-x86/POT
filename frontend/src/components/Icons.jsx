@@ -153,32 +153,27 @@ export const IconExternal = ({size=12})=>(
 export const IconSave = ({size=14})=>(
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
 )
-export const IconUploadCloud = ({size=22})=>(
-  <svg {...svgProps(size)}><path d="M16.5 17.5H18a3.5 3.5 0 0 0 .3-6.99A5.5 5.5 0 0 0 7.6 9.2 4.4 4.4 0 0 0 8 17.5h1.5"/><path d="M12 21V11"/><path d="M8.6 13.9 12 10.6l3.4 3.3"/></svg>
+export const IconTrash = ({size=14})=>(
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
 )
-export const IconEye = ({size=14})=>(
-  <svg {...svgProps(size)}><path d="M2.2 12S5.7 5.8 12 5.8 21.8 12 21.8 12 18.3 18.2 12 18.2 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+export const IconCopy = ({size=14})=>(
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V7a2 2 0 0 1 2-2h8"/></svg>
+)
+export const IconEdit = ({size=14})=>(
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+)
+export const IconGrip = ({size=14})=>(
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+)
+export const IconAward = ({size=14})=>(
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><circle cx="12" cy="8" r="5"/><path d="M8.5 13.5L7 21l5-2 5 2-1.5-7.5"/><path d="M9 8h6"/><path d="M10 12h4"/></svg>
+)
+export const IconSliders = ({size=14})=>(
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>
 )
 export const IconTarget = ({size=14})=>(
-  <svg {...svgProps(size)}><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
 )
-
-/* Mascot — the PoT robot that greets the instructor on the create screen. */
-export const IconMascot = ({size=64})=>(
-  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-    <path d="M33 13c-.6-5 2.8-8.6 6.7-7.4 3.6 1.1 3.8 6.4-.7 7.6" stroke="#FF6B11" strokeWidth="3.2" strokeLinecap="round"/>
-    <rect x="5" y="24" width="6.5" height="12" rx="3.2" fill="#FF8A2E"/>
-    <rect x="52.5" y="24" width="6.5" height="12" rx="3.2" fill="#FF8A2E"/>
-    <rect x="10" y="12.5" width="44" height="34" rx="14" fill="#fff" stroke="#FF6B11" strokeWidth="3"/>
-    <rect x="16" y="19" width="32" height="21" rx="10.5" fill="#FFF1E4"/>
-    <circle cx="26" cy="28" r="3.6" fill="#1A1E2B"/>
-    <circle cx="38" cy="28" r="3.6" fill="#1A1E2B"/>
-    <circle cx="27.4" cy="26.6" r="1.2" fill="#fff"/>
-    <circle cx="39.4" cy="26.6" r="1.2" fill="#fff"/>
-    <circle cx="20.4" cy="32.4" r="2.3" fill="#FFC7A3"/>
-    <circle cx="43.6" cy="32.4" r="2.3" fill="#FFC7A3"/>
-    <path d="M29 33.6c1.8 1.7 4.2 1.7 6 0" stroke="#1A1E2B" strokeWidth="2" strokeLinecap="round"/>
-    <path d="M18.5 46.5h27a8.5 8.5 0 0 1 8.5 8.5v5.5H10V55a8.5 8.5 0 0 1 8.5-8.5Z" fill="#FF6B11"/>
-    <path d="M26 53.5h12" stroke="#fff" strokeWidth="2.8" strokeLinecap="round"/>
-  </svg>
+export const IconLayers2 = ({size=14})=>(
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
 )
