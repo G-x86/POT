@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { nodes as seedNodes, edges as seedEdges, legend, metrics } from '../data.js';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { assignments, legend } from '../data.js';
 import useCountUp from '../useCountUp.js';
 import {
   IconPlus,
@@ -15,16 +15,34 @@ import {
 } from './PotIcons.jsx';
 import './CognitiveGraph.css';
 
+/* The graph is a picture of the dialogue: one node per turn in the feed beside
+   it, laid out as a zig-zag chain. Nodes carry the message id, so clicking a
+   node highlights that message and clicking a message lights up its node. */
 const PLANE_W = 520;
-const PLANE_H = 620;
-const DEPTH = 85;
+const NODE_W = 176;
+const NODE_H = 92; // fixed in CSS, so the edge maths does not need to measure
+const ROW_H = 128;
+const TOP = 16;
+const COLS = [34, 266];
 
+const META = Object.fromEntries(assignments.map((a) => [a.id, a]));
 const METRIC_ICONS = { route: IconRoute, shield: IconShield, refresh: IconSpark };
+
+const place = (i) => ({ x: COLS[i % 2], y: TOP + i * ROW_H });
+
+const link = (a, b) => {
+  const x1 = a.x + NODE_W / 2;
+  const y1 = a.y + NODE_H;
+  const x2 = b.x + NODE_W / 2;
+  const y2 = b.y;
+  const dy = Math.max(18, (y2 - y1) / 2);
+  return `M ${x1} ${y1} C ${x1} ${y1 + dy} ${x2} ${y2 - dy} ${x2} ${y2}`;
+};
 
 /* -------------------------------------------------------------------------- */
 
-function DepthRing() {
-  const value = useCountUp(DEPTH, { duration: 1600, delay: 900 });
+function DepthRing({ value: target, note }) {
+  const value = useCountUp(target, { duration: 1600, delay: 900 });
   const r = 46;
   const c = 2 * Math.PI * r;
 
@@ -48,7 +66,7 @@ function DepthRing() {
             className="cg-ring-value"
             stroke="url(#cg-ring-g)"
             strokeDasharray={c}
-            style={{ '--to': `${c * (1 - DEPTH / 100)}`, '--from': `${c}` }}
+            style={{ '--to': `${c * (1 - target / 100)}`, '--from': `${c}` }}
           />
         </svg>
         <span className="cg-ring-read">
@@ -56,7 +74,7 @@ function DepthRing() {
           <em>%</em>
         </span>
       </div>
-      <p className="cg-depth-note">Keep going — you are reaching the deep layer of the problem.</p>
+      <p className="cg-depth-note">{note}</p>
     </div>
   );
 }
@@ -93,7 +111,7 @@ function Legend() {
   );
 }
 
-function Minimap({ zoom, offset, nodeList }) {
+function Minimap({ zoom, offset, nodeList, planeH }) {
   return (
     <div className="cg-minimap" aria-hidden="true">
       <div className="cg-minimap-plane">
@@ -103,15 +121,15 @@ function Minimap({ zoom, offset, nodeList }) {
             data-kind={n.kind}
             style={{
               left: `${(n.x / PLANE_W) * 100}%`,
-              top: `${(n.y / PLANE_H) * 100}%`,
-              width: `${(176 / PLANE_W) * 100}%`,
+              top: `${(n.y / planeH) * 100}%`,
+              width: `${(NODE_W / PLANE_W) * 100}%`,
             }}
           />
         ))}
         <span
           className="cg-minimap-view"
           style={{
-            transform: `translate(${(-offset.x / PLANE_W / zoom) * 100}%, ${(-offset.y / PLANE_H / zoom) * 100}%)`,
+            transform: `translate(${(-offset.x / PLANE_W / zoom) * 100}%, ${(-offset.y / planeH / zoom) * 100}%)`,
           }}
         />
       </div>
@@ -121,11 +139,9 @@ function Minimap({ zoom, offset, nodeList }) {
 
 /* -------------------------------------------------------------------------- */
 
-export default function CognitiveGraph({ pulse }) {
-  const [nodeList, setNodeList] = useState(seedNodes);
-  const [edgeList, setEdgeList] = useState(seedEdges);
+export default function CognitiveGraph({ pulse, brief, messages, focusId, onFocus }) {
+  const [extras, setExtras] = useState([]);
   const [undone, setUndone] = useState([]);
-  const [active, setActive] = useState(6);
   const [hover, setHover] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -133,13 +149,89 @@ export default function CognitiveGraph({ pulse }) {
 
   const viewRef = useRef(null);
   const drag = useRef(null);
+  const fromGraph = useRef(false);
+
+  // Manual notes belong to the assignment they were written on
+  useEffect(() => {
+    setExtras([]);
+    setUndone([]);
+  }, [brief.id]);
+
+  const { nodeList, edgeList, planeH } = useMemo(() => {
+    let q = 0;
+    let a = 0;
+    const turns = messages.map((m, i) => {
+      const tutor = m.from === 'tutor';
+      if (tutor) q += 1;
+      else a += 1;
+      return {
+        id: m.id,
+        msg: true,
+        kind: i === 0 ? 'start' : tutor ? 'friction' : 'resolution',
+        title: tutor ? `คำถามที่ ${q}` : `คำตอบที่ ${a}`,
+        note: m.text,
+        meta: `${tutor ? 'AI Tutor' : 'คุณ'}${m.time && m.time !== '—' ? ` · ${m.time}` : ''}`,
+        flag: tutor && i > 0,
+        solved: !!m.revision,
+      };
+    });
+
+    // A trailing dashed node whenever the tutor's last question is unanswered
+    const waiting = messages.length > 0 && messages[messages.length - 1].from === 'tutor';
+    if (waiting) {
+      turns.push({
+        id: 'pending',
+        kind: 'planned',
+        title: 'รอคำตอบของคุณ',
+        note: 'พิมพ์ในช่องด้านซ้าย แล้วโหนดนี้จะกลายเป็นคำตอบ',
+      });
+    }
+
+    const list = [...turns, ...extras].map((n, i) => ({ ...n, badge: i + 1, ...place(i) }));
+    const edges = list.slice(1).map((n, i) => ({
+      from: list[i].id,
+      to: n.id,
+      path: link(list[i], n),
+      dashed: n.kind === 'planned',
+      flow: n.kind !== 'planned',
+    }));
+
+    return {
+      nodeList: list,
+      edgeList: edges,
+      planeH: Math.max(320, TOP + list.length * ROW_H + 24),
+    };
+  }, [messages, extras]);
+
+  const active = focusId ?? nodeList[nodeList.length - 1]?.id ?? null;
+
+  const stats = useMemo(() => {
+    const answers = messages.filter((m) => m.from === 'you').length;
+    const questions = messages.filter((m) => m.from === 'tutor').length;
+    const meta = META[brief.id];
+    return {
+      answers,
+      questions,
+      depth: Math.min(96, Math.round((answers / 4) * 100)),
+      rows: [
+        { id: 'steps', label: 'Reasoning Steps', value: messages.length, icon: 'route' },
+        { id: 'answered', label: 'Questions Answered', value: `${answers} / ${questions}`, icon: 'shield' },
+        { id: 'iter', label: 'Iterations', value: meta ? meta.rounds : '—', icon: 'refresh' },
+      ],
+    };
+  }, [messages, brief.id]);
+
+  /* fit() reads the height through a ref so it stays stable: the plane grows
+     with every new turn, and refitting on each one would fight the pan below. */
+  const planeRef = useRef(planeH);
+  planeRef.current = planeH;
 
   const fit = useCallback(() => {
     const el = viewRef.current;
     if (!el) return;
     const { width, height } = el.getBoundingClientRect();
     if (!width || !height) return;
-    const k = Math.min((width - 26) / PLANE_W, (height - 26) / PLANE_H);
+    const k = Math.min((width - 26) / PLANE_W, (height - 26) / planeRef.current);
     setZoom(Math.max(0.34, Math.min(1, k)));
     setOffset({ x: 0, y: 0 });
   }, []);
@@ -152,6 +244,25 @@ export default function CognitiveGraph({ pulse }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, [fit]);
+
+  // A new assignment is a new graph — start it framed
+  useEffect(() => {
+    fit();
+  }, [brief.id, fit]);
+
+  // Pan the focused node to the middle — unless the focus came from a click here
+  useEffect(() => {
+    if (fromGraph.current) {
+      fromGraph.current = false;
+      return;
+    }
+    const node = nodeList.find((n) => n.id === focusId);
+    if (!node) return;
+    setOffset({
+      x: -((node.x + NODE_W / 2) - PLANE_W / 2) * zoom,
+      y: -((node.y + NODE_H / 2) - planeH / 2) * zoom,
+    });
+  }, [focusId, nodeList, planeH, zoom]);
 
   useEffect(() => {
     if (!pulse) return undefined;
@@ -173,51 +284,40 @@ export default function CognitiveGraph({ pulse }) {
     drag.current = null;
   };
 
+  const pick = (id) => {
+    fromGraph.current = true;
+    onFocus(id);
+  };
+
   const addNote = () => {
-    const last = nodeList[nodeList.length - 1];
-    const id = Math.max(...nodeList.map((n) => n.id)) + 1;
-    const node = {
-      id,
-      kind: 'planned',
-      title: 'New Note',
-      note: 'Untitled thought — open to edit',
-      meta: 'Round 2 · just now',
-      x: last.x % 2 === 0 ? last.x + 52 : last.x - 40,
-      y: last.y + 104,
-      fresh: true,
-    };
-    const edge = {
-      from: last.id,
-      to: id,
-      path: `M ${last.x + 46} ${last.y + 62} C ${last.x + 52} ${last.y + 84} ${node.x + 30} ${node.y - 22} ${node.x + 36} ${node.y - 2}`,
-      dashed: true,
-    };
-    setNodeList((n) => [...n, node]);
-    setEdgeList((e) => [...e, edge]);
+    const id = `note-${Date.now()}`;
+    setExtras((n) => [
+      ...n,
+      { id, kind: 'planned', title: 'โน้ตใหม่', note: 'จดความคิดที่ยังไม่ได้พูดในบทสนทนา', meta: 'เพิ่มเมื่อสักครู่' },
+    ]);
     setUndone([]);
-    setActive(id);
+    fromGraph.current = true;
+    onFocus(id);
   };
 
   const undo = () => {
-    if (nodeList.length <= seedNodes.length) return;
-    const node = nodeList[nodeList.length - 1];
-    setUndone((u) => [...u, { node, edge: edgeList[edgeList.length - 1] }]);
-    setNodeList((n) => n.slice(0, -1));
-    setEdgeList((e) => e.slice(0, -1));
-    setActive((a) => (a === node.id ? 6 : a));
+    if (!extras.length) return;
+    const last = extras[extras.length - 1];
+    setUndone((u) => [...u, last]);
+    setExtras((n) => n.slice(0, -1));
+    if (focusId === last.id) onFocus(null);
   };
 
   const redo = () => {
     if (!undone.length) return;
-    const { node, edge } = undone[undone.length - 1];
+    const node = undone[undone.length - 1];
     setUndone((u) => u.slice(0, -1));
-    setNodeList((n) => [...n, node]);
-    setEdgeList((e) => [...e, edge]);
-    setActive(node.id);
+    setExtras((n) => [...n, node]);
+    fromGraph.current = true;
+    onFocus(node.id);
   };
 
-  const isLit = (edge) =>
-    hover != null && (edge.from === hover || edge.to === hover);
+  const isLit = (edge) => hover != null && (edge.from === hover || edge.to === hover);
 
   return (
     <div className="cg">
@@ -231,6 +331,7 @@ export default function CognitiveGraph({ pulse }) {
           ?
         </span>
         <div className="pot-spacer" />
+        <span className="cg-tie">ผูกกับบทสนทนา · {messages.length} ข้อความ</span>
         <button type="button" className="pot-ghost-btn" onClick={addNote}>
           <IconPlus size={15} />
           <span>New Note</span>
@@ -257,11 +358,13 @@ export default function CognitiveGraph({ pulse }) {
             className="cg-plane"
             style={{
               width: PLANE_W,
-              height: PLANE_H,
+              height: planeH,
+              marginLeft: -PLANE_W / 2,
+              marginTop: -planeH / 2,
               transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
             }}
           >
-            <svg className="cg-edges" viewBox={`0 0 ${PLANE_W} ${PLANE_H}`} aria-hidden="true">
+            <svg className="cg-edges" viewBox={`0 0 ${PLANE_W} ${planeH}`} aria-hidden="true">
               {edgeList.map((e, i) => {
                 const src = nodeList.find((n) => n.id === e.from);
                 const kind = src ? src.kind : 'planned';
@@ -271,7 +374,7 @@ export default function CognitiveGraph({ pulse }) {
                       className={e.dashed ? 'cg-edge cg-edge-dashed' : 'cg-edge'}
                       d={e.path}
                       pathLength="1"
-                      style={{ '--d': `${640 + i * 130}ms`, opacity: e.ghost ? 0.55 : 1 }}
+                      style={{ '--d': `${640 + i * 130}ms` }}
                     />
                     {e.flow && (
                       <path
@@ -286,19 +389,10 @@ export default function CognitiveGraph({ pulse }) {
               })}
             </svg>
 
-            <span className="cg-annotation" aria-hidden="true">
-              recovered here
-            </span>
-
             {nodeList.map((n, i) => (
               <article
                 key={n.id}
-                className={[
-                  'cg-node',
-                  active === n.id ? 'cg-node-on' : '',
-                ]
-                  .join(' ')
-                  .trim()}
+                className={['cg-node', active === n.id ? 'cg-node-on' : ''].join(' ').trim()}
                 data-kind={n.kind}
                 data-badged={n.flag || n.solved ? 'true' : undefined}
                 style={{
@@ -309,11 +403,11 @@ export default function CognitiveGraph({ pulse }) {
                 }}
                 onMouseEnter={() => setHover(n.id)}
                 onMouseLeave={() => setHover(null)}
-                onClick={() => setActive(n.id)}
+                onClick={() => pick(n.id)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setActive(n.id);
+                    pick(n.id);
                   }
                 }}
                 tabIndex={0}
@@ -321,7 +415,7 @@ export default function CognitiveGraph({ pulse }) {
                 aria-pressed={active === n.id}
               >
                 <span className="cg-node-fire" aria-hidden="true" />
-                <span className="cg-node-badge">{n.id}</span>
+                <span className="cg-node-badge">{n.badge}</span>
                 {n.flag && (
                   <span className="cg-node-flag">
                     <IconAlert size={13} />
@@ -344,7 +438,7 @@ export default function CognitiveGraph({ pulse }) {
               type="button"
               className="cg-ctl"
               onClick={undo}
-              disabled={nodeList.length <= seedNodes.length}
+              disabled={!extras.length}
               aria-label="Undo last note"
             >
               <IconUndo size={16} />
@@ -361,14 +455,21 @@ export default function CognitiveGraph({ pulse }) {
             <span className="cg-zoom">{Math.round(zoom * 100)}%</span>
           </div>
 
-          <Minimap zoom={zoom} offset={offset} nodeList={nodeList} />
+          <Minimap zoom={zoom} offset={offset} nodeList={nodeList} planeH={planeH} />
         </div>
       </div>
 
       <aside className="cg-side">
-        <DepthRing />
+        <DepthRing
+          value={stats.depth}
+          note={
+            stats.answers === 0
+              ? 'ยังไม่ได้ตอบคำถามแรก — ตอบแล้วกราฟจะโตขึ้น'
+              : `ตอบไปแล้ว ${stats.answers} คำถาม — ตอบต่ออีกนิดเพื่อลงลึกกว่านี้`
+          }
+        />
         <div className="cg-metrics">
-          {metrics.map((m, i) => (
+          {stats.rows.map((m, i) => (
             <MetricRow key={m.id} m={m} index={i} />
           ))}
         </div>

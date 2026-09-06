@@ -161,10 +161,33 @@ function Card({ brief, onSelect }) {
   );
 }
 
-function Message({ msg, delay }) {
+function Message({ msg, delay, focused, onSelect }) {
   const mine = msg.from === 'you';
+  const ref = useRef(null);
+
+  // Selecting the matching node in the graph brings its message into view
+  useEffect(() => {
+    if (focused && ref.current) ref.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [focused]);
+
   return (
-    <li className={mine ? 'ws-msg ws-msg-you' : 'ws-msg'} style={{ '--d': `${delay}ms` }}>
+    <li
+      ref={ref}
+      className={mine ? 'ws-msg ws-msg-you' : 'ws-msg'}
+      style={{ '--d': `${delay}ms` }}
+      data-focus={focused || undefined}
+      role="button"
+      tabIndex={0}
+      aria-pressed={!!focused}
+      title="ดูจุดนี้บนกราฟความคิด"
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+    >
       <span className="ws-msg-face" aria-hidden="true">
         {mine ? 'NS' : <IconBot size={17} />}
       </span>
@@ -180,8 +203,7 @@ function Message({ msg, delay }) {
   );
 }
 
-export default function Workspace({ brief, onSelectBrief, onCount }) {
-  const [messages, setMessages] = useState(brief.seed);
+export default function Workspace({ brief, messages, setMessages, focusId, onFocus, onSelectBrief, onCount }) {
   const [draft, setDraft] = useState('');
   const [typing, setTyping] = useState(false);
   const [alert, setAlert] = useState(true);
@@ -219,7 +241,9 @@ export default function Workspace({ brief, onSelectBrief, onCount }) {
 
     const now = new Date();
     const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    setMessages((m) => [...m, { id: `u${Date.now()}`, from: 'you', time, text }]);
+    const mine = { id: `u${Date.now()}`, from: 'you', time, text };
+    setMessages((m) => [...m, mine]);
+    onFocus(mine.id);
     setDraft('');
     setTyping(true);
 
@@ -228,7 +252,9 @@ export default function Workspace({ brief, onSelectBrief, onCount }) {
         const reply = brief.replies[seed.current % brief.replies.length];
         seed.current += 1;
         setTyping(false);
-        setMessages((m) => [...m, { id: `t${Date.now()}`, from: 'tutor', time, text: reply }]);
+        const back = { id: `t${Date.now()}`, from: 'tutor', time, text: reply };
+        setMessages((m) => [...m, back]);
+        onFocus(back.id);
       }, 1900)
     );
   };
@@ -240,6 +266,7 @@ export default function Workspace({ brief, onSelectBrief, onCount }) {
 
         <div className="ws-feed-head">
           <h3 className="ws-feed-title">Dialogue Feed</h3>
+          <span className="ws-feed-tip">แตะข้อความเพื่อดูบนกราฟ</span>
           <div className="pot-spacer" />
           <span className="ws-integrity">
             <IconAlert size={13} />
@@ -271,7 +298,13 @@ export default function Workspace({ brief, onSelectBrief, onCount }) {
 
         <ul className="ws-feed">
           {messages.map((m, i) => (
-            <Message key={m.id} msg={m} delay={i < brief.seed.length ? 380 + i * 90 : 0} />
+            <Message
+              key={m.id}
+              msg={m}
+              delay={i < brief.seed.length ? 380 + i * 90 : 0}
+              focused={focusId === m.id}
+              onSelect={() => onFocus(m.id)}
+            />
           ))}
           {typing && (
             <li className="ws-msg ws-typing">

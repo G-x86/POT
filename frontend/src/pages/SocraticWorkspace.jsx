@@ -17,6 +17,11 @@ export default function SocraticWorkspace() {
   const [tab, setTab] = useState('workspace');
   const [briefId, setBriefId] = useState('a2');
   const brief = assignmentBriefs[briefId];
+  /* The dialogue lives here because both panels read it: the workspace shows the
+     turns, the cognitive graph draws one node per turn. `focus` is the turn that
+     is lit on both sides. */
+  const [messages, setMessages] = useState(brief.seed);
+  const [focus, setFocus] = useState(null);
   const [responses, setResponses] = useState(18);
   const [generating, setGenerating] = useState(false);
   const [pulse, setPulse] = useState(0);
@@ -41,6 +46,8 @@ export default function SocraticWorkspace() {
     setTab('workspace');
     if (id === briefId) return;
     setBriefId(id);
+    setMessages(next.seed);
+    setFocus(null);
     setToast(`เปลี่ยนไปทำ ${next.code} · ${next.title}`);
     timers.current.push(setTimeout(() => setToast(null), 2600));
   };
@@ -158,6 +165,10 @@ export default function SocraticWorkspace() {
                   <Workspace
                     key={brief.id}
                     brief={brief}
+                    messages={messages}
+                    setMessages={setMessages}
+                    focusId={focus}
+                    onFocus={setFocus}
                     onSelectBrief={openBrief}
                     onCount={setResponses}
                   />
@@ -168,7 +179,13 @@ export default function SocraticWorkspace() {
                   style={{ '--d': '210ms' }}
                   data-hidden={tab !== 'graph'}
                 >
-                  <CognitiveGraph pulse={pulse} />
+                  <CognitiveGraph
+                    pulse={pulse}
+                    brief={brief}
+                    messages={messages}
+                    focusId={focus}
+                    onFocus={setFocus}
+                  />
                 </section>
               </>
             )}
