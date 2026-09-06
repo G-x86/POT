@@ -8,6 +8,7 @@ import Rubric from './pages/Rubric.jsx'
 import History from './pages/History.jsx'
 import Analytics from './pages/Analytics.jsx'
 import CourseRegistration from './pages/CourseRegistration.jsx'
+import Resources from './pages/Resources.jsx'
 
 export default function App(){
   return (
@@ -21,6 +22,7 @@ export default function App(){
       <Route path="/analytics" element={<Analytics/>} />
       <Route path="/registration" element={<CourseRegistration/>} />
       <Route path="/courses" element={<CourseRegistration/>} />
+      <Route path="/resources" element={<Resources/>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

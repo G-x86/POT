@@ -6,6 +6,7 @@ import Workspace from '../components/Workspace.jsx';
 import CognitiveGraph from '../components/CognitiveGraph.jsx';
 import Progress from '../components/Progress.jsx';
 import PotHistory from '../components/PotHistory.jsx';
+import PotResources from '../components/PotResources.jsx';
 import StatusBar from '../components/StatusBar.jsx';
 import { IconCheck } from '../components/PotIcons.jsx';
 
@@ -20,7 +21,7 @@ export default function SocraticWorkspace() {
   const timers = useRef([]);
 
   const handleSection = (id) => {
-    if(id==='resources' || id==='settings'){
+    if(id==='settings'){
       setToast(`${id} — Coming soon`)
       setTimeout(()=>setToast(null),2200)
       return
@@ -30,9 +31,10 @@ export default function SocraticWorkspace() {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  // Progress / History replace both work panels with a single full-width list
+  // Progress / History / Resources replace both work panels with a single full-width list
   const onProgress = section === 'progress';
   const onHistory = section === 'history';
+  const onResources = section === 'resources';
 
   const generate = () => {
     if (generating) return;
@@ -61,7 +63,7 @@ export default function SocraticWorkspace() {
         <SideRail active={section} onChange={handleSection} />
 
         <div className="pot-work">
-          {!onProgress && (
+          {!onProgress && !onHistory && !onResources && (
             <div className="pot-tabs" role="tablist" aria-label="Panel">
               <button
                 type="button"
@@ -84,8 +86,21 @@ export default function SocraticWorkspace() {
             </div>
           )}
 
-          <div className="pot-panels" data-view={onHistory ? 'history' : onProgress ? 'progress' : 'split'}>
-            {onHistory ? (
+          <div className="pot-panels" data-view={onResources ? 'resources' : onHistory ? 'history' : onProgress ? 'progress' : 'split'}>
+            {onResources ? (
+              <section className="pot-panel pot-enter" style={{ '--d': '80ms' }}>
+                <div className="pot-panel-head">
+                  <h2 className="pot-panel-title">Resources</h2>
+                  <span className="pot-hint" aria-hidden="true">?</span>
+                  <div className="pot-spacer" />
+                  <span className="pot-chip pot-live">
+                    <i aria-hidden="true" />
+                    รายสัปดาห์ · เล่นได้
+                  </span>
+                </div>
+                <PotResources />
+              </section>
+            ) : onHistory ? (
               <section className="pot-panel pot-enter" style={{ '--d': '80ms' }}>
                 <div className="pot-panel-head">
                   <h2 className="pot-panel-title">History</h2>
