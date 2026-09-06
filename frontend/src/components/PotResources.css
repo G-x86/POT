@@ -125,3 +125,12 @@
   .pr-grid{ grid-template-columns:1fr; }
   .pr-search{ max-width:none; }
 }
+
+/* The week head runs number / title+meta / bar / badge / chevron on one line.
+   On a phone the meta line loses and gets ellipsised to nothing, so drop the
+   progress bar and let the meta wrap under the title. */
+@media (max-width:560px){
+  .pr-week__head{ flex-wrap:wrap; gap:8px 10px; padding:11px 12px; }
+  .pr-week__bar{ order:3; flex:1 1 100%; width:auto; }
+  .pr-week__meta{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.4; }
+}

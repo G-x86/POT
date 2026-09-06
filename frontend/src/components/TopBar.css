@@ -379,10 +379,18 @@
 }
 
 @media (max-width: 640px) {
+  /* The course selector loses to the CTA and the avatar for room on a phone and
+     ends up ellipsised to "CS…". Give it the whole second row instead. */
+  .tb { flex-wrap: wrap; row-gap: 8px; }
+  .tb-select-wrap { order: 5; flex: 1 1 100%; min-width: 100%; }
+  .tb-select { width: 100%; min-width: 0; }
+
+  /* The bar is two rows tall now, so the panel hangs off its measured height */
   .tb-notif{
     position: fixed;
-    top: 54px;
-    right: -185px;
+    top: calc(var(--tb-h, 54px) + 6px);
+    left: 8px;
+    right: 8px;
     max-width: none;
     transform-origin: top center;
   }
@@ -412,5 +420,6 @@
   .tb-notif__body{ gap:3px; }
 }
 @media (max-width: 360px){
-  .tb-notif{ left:6px; right:6px; top:52px; }
+  .tb-notif{ left:6px; right:6px; }
+  .tb-cta{ padding: 0 10px; }
 }

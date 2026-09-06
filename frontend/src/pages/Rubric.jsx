@@ -212,7 +212,7 @@ export default function Rubric(){
                       {c.icon==='target' ? <IconTarget size={14}/> : c.icon==='layers' ? <IconLayers2 size={14}/> : c.icon==='shield' ? <IconShieldCheck size={14}/> : c.icon==='chart' ? <IconBarChart2 size={14}/> : <IconEdit size={14}/>}
                     </span>
 
-                    <div className="rbc-title-wrap" style={{flex:1, minWidth:0}}>
+                    <div className="rbc-title-wrap">
                       {editingId===c.id ? (
                         <div style={{display:'flex', gap:6, alignItems:'center'}}>
                           <input className="rbc-input" value={editTitle} onChange={e=>setEditTitle(e.target.value)} autoFocus onKeyDown={e=> e.key==='Enter' && saveEdit()} />

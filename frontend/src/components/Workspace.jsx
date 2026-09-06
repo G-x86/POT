@@ -1,65 +1,159 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { assignment, dialogue } from '../data.js';
-import { IconChevron, IconAlert, IconMic, IconSend, IconBot } from './PotIcons.jsx';
+import { assignments, briefList } from '../data.js';
+import { IconChevron, IconAlert, IconMic, IconSend, IconBot, IconCheck } from './PotIcons.jsx';
 import './Workspace.css';
 
-const TUTOR_REPLIES = [
-  'ลองไล่ดูว่าถ้ามีสอง worker หยิบงานเดียวกันพร้อมกัน ระบบจะรู้ได้อย่างไรว่าใครได้งานนั้นไป?',
-  'ถ้าแบ่งคิวออกเป็นหลายช่อง ต้นทุนที่เพิ่มขึ้นคืออะไร และคุ้มกับที่ได้มาไหม?',
-  'สมมติว่าโหลดพุ่งขึ้น 10 เท่าในหนึ่งวินาที ส่วนไหนของระบบจะพังก่อน?',
-];
+// Progress rows carry the state/due date; the brief carries the content.
+const META = Object.fromEntries(assignments.map((a) => [a.id, a]));
+const STATUS_TEXT = {
+  graded: 'ตรวจแล้ว',
+  active: 'กำลังทำ',
+  review: 'รอตรวจ',
+  todo: 'ยังไม่เริ่ม',
+};
+const STATUS_TONE = { graded: 'ok', active: 'brand', review: 'warn', todo: 'idle' };
 
-function Card() {
+function Picker({ brief, onSelect }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    const esc = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
+  return (
+    <div className="ws-pick" ref={wrapRef}>
+      <button
+        type="button"
+        className="ws-pick-btn"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label="เปลี่ยนการบ้าน"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="ws-pick-code">{brief.code}</span>
+        <span className="ws-pick-name">{brief.title}</span>
+        <IconChevron size={15} className={open ? 'ws-pick-chev ws-pick-chev-open' : 'ws-pick-chev'} />
+      </button>
+
+      {open && (
+        <ul className="ws-pick-menu" role="listbox" aria-label="การบ้านทั้งหมด">
+          {briefList.map((b, i) => {
+            const meta = META[b.id];
+            const on = b.id === brief.id;
+            return (
+              <li key={b.id} role="option" aria-selected={on}>
+                <button
+                  type="button"
+                  className={on ? 'ws-pick-item ws-pick-item-on' : 'ws-pick-item'}
+                  style={{ '--d': `${i * 40}ms` }}
+                  onClick={() => {
+                    setOpen(false);
+                    if (!on) onSelect(b.id);
+                  }}
+                >
+                  <span className="ws-pick-item-code">{b.code}</span>
+                  <span className="ws-pick-item-text">
+                    <span className="ws-pick-item-name">{b.title}</span>
+                    <span className="ws-pick-item-goal">{b.goal}</span>
+                  </span>
+                  {meta && (
+                    <span className="ws-pick-item-state" data-tone={STATUS_TONE[meta.status]}>
+                      {STATUS_TEXT[meta.status]}
+                    </span>
+                  )}
+                  {on && <IconCheck size={14} className="ws-pick-item-mark" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Card({ brief, onSelect }) {
   const [open, setOpen] = useState(true);
+  const meta = META[brief.id];
 
   return (
     <section className="ws-card pot-enter" style={{ '--d': '260ms' }}>
-      <button
-        type="button"
-        className="ws-card-head"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span className="ws-card-head-title">Assignment Card</span>
-        <IconChevron size={17} className={open ? 'ws-card-chev ws-card-chev-open' : 'ws-card-chev'} />
-      </button>
+      <div className="ws-card-head">
+        <Picker brief={brief} onSelect={onSelect} />
+        <div className="pot-spacer" />
+        {meta && <span className="ws-card-due">ส่ง {meta.due}</span>}
+        <button
+          type="button"
+          className="ws-card-toggle"
+          aria-expanded={open}
+          aria-label={open ? 'ย่อรายละเอียดการบ้าน' : 'ขยายรายละเอียดการบ้าน'}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <IconChevron size={17} className={open ? 'ws-card-chev ws-card-chev-open' : 'ws-card-chev'} />
+        </button>
+      </div>
 
       <div className="ws-card-shell" data-open={open}>
         <div className="ws-card-body">
-          <h3 className="ws-card-name">
-            <span className="ws-card-code">{assignment.code}</span>
-            {assignment.title}
-          </h3>
+          <p className="ws-goal">
+            <span className="ws-goal-tag">เป้าหมาย</span>
+            {brief.goal}
+          </p>
 
           <div className="ws-block">
-            <h4 className="ws-block-title">Problem Statement</h4>
-            <p className="ws-statement">{assignment.statement}</p>
+            <h4 className="ws-block-title">โจทย์</h4>
+            <p className="ws-statement">{brief.statement}</p>
           </div>
 
           <div className="ws-split">
             <div className="ws-block">
-              <h4 className="ws-block-title">Constraints</h4>
+              <h4 className="ws-block-title">ทำ 3 ขั้นนี้</h4>
+              <ol className="ws-steps">
+                {brief.steps.map((s, i) => (
+                  <li key={s} style={{ '--d': `${480 + i * 90}ms` }}>
+                    <span className="ws-step-no">{i + 1}</span>
+                    {s}
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="ws-block">
+              <h4 className="ws-block-title">ข้อกำหนด</h4>
               <ul className="ws-constraints">
-                {assignment.constraints.map((c) => (
+                {brief.constraints.map((c) => (
                   <li key={c}>{c}</li>
                 ))}
               </ul>
             </div>
+          </div>
 
-            <div className="ws-block">
-              <h4 className="ws-block-title">Rubric / Requirements</h4>
-              <ul className="ws-rubric">
-                {assignment.rubric.map((r, i) => (
-                  <li key={r.label} style={{ '--w': `${r.weight}%`, '--d': `${520 + i * 110}ms` }}>
-                    <span className="ws-rubric-label">{r.label}</span>
-                    <span className="ws-rubric-weight">{r.weight}%</span>
-                    <span className="ws-rubric-bar">
-                      <i />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="ws-block">
+            <h4 className="ws-block-title">เกณฑ์ให้คะแนน</h4>
+            <ul className="ws-rubric">
+              {brief.rubric.map((r, i) => (
+                <li key={r.label} style={{ '--w': `${r.weight}%`, '--d': `${520 + i * 110}ms` }}>
+                  <span className="ws-rubric-label">{r.label}</span>
+                  <span className="ws-rubric-weight">{r.weight}%</span>
+                  <span className="ws-rubric-bar">
+                    <i />
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
@@ -86,15 +180,15 @@ function Message({ msg, delay }) {
   );
 }
 
-export default function Workspace({ onCount }) {
-  const [messages, setMessages] = useState(dialogue);
+export default function Workspace({ brief, onSelectBrief, onCount }) {
+  const [messages, setMessages] = useState(brief.seed);
   const [draft, setDraft] = useState('');
   const [typing, setTyping] = useState(false);
   const [alert, setAlert] = useState(true);
   const [recording, setRecording] = useState(false);
   const feedRef = useRef(null);
   const inputRef = useRef(null);
-  const seed = useRef(dialogue.length);
+  const seed = useRef(0);
   const timers = useRef([]);
   const mounted = useRef(false);
 
@@ -131,7 +225,7 @@ export default function Workspace({ onCount }) {
 
     timers.current.push(
       setTimeout(() => {
-        const reply = TUTOR_REPLIES[seed.current % TUTOR_REPLIES.length];
+        const reply = brief.replies[seed.current % brief.replies.length];
         seed.current += 1;
         setTyping(false);
         setMessages((m) => [...m, { id: `t${Date.now()}`, from: 'tutor', time, text: reply }]);
@@ -142,7 +236,7 @@ export default function Workspace({ onCount }) {
   return (
     <>
       <div className="ws-scroll" ref={feedRef}>
-        <Card />
+        <Card brief={brief} onSelect={onSelectBrief} />
 
         <div className="ws-feed-head">
           <h3 className="ws-feed-title">Dialogue Feed</h3>
@@ -177,7 +271,7 @@ export default function Workspace({ onCount }) {
 
         <ul className="ws-feed">
           {messages.map((m, i) => (
-            <Message key={m.id} msg={m} delay={i < dialogue.length ? 380 + i * 90 : 0} />
+            <Message key={m.id} msg={m} delay={i < brief.seed.length ? 380 + i * 90 : 0} />
           ))}
           {typing && (
             <li className="ws-msg ws-typing">

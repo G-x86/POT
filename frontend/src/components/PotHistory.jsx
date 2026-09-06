@@ -179,7 +179,7 @@ export default function PotHistory({ onOpenCanvas }){
                     </ul>
                     <div className="ph-actions">
                       <span className="ph-updated">{a.updated} · due {a.due}</span>
-                      <button className="pot-ghost-btn" onClick={(e)=>{e.stopPropagation(); onOpenCanvas?.()}}>Open canvas</button>
+                      <button className="pot-ghost-btn" onClick={(e)=>{e.stopPropagation(); onOpenCanvas?.(a.id)}}>Open canvas</button>
                     </div>
                   </div>
                 </div>

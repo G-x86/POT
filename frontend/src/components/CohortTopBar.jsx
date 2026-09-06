@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import { IconBot, IconBell, IconMenu, IconX, IconChevronDown } from './Icons.jsx'
 
 /* Instructor-side top bar, shared by /dashboard and /assignments/new.
@@ -33,9 +33,24 @@ function Selects(){
 }
 
 export default function CohortTopBar({ menuOpen = false, onToggleMenu = () => {}, onToast = () => {} }){
+  const barRef = useRef(null)
+
+  /* The bar wraps to two rows under 860px and sheds its pills under 520px, so
+     its height is not a constant. The sidebar drawer and the sticky History
+     filter both hang off it — publish the measured height for them to use. */
+  useEffect(() => {
+    const el = barRef.current
+    if(!el) return undefined
+    const publish = () => document.documentElement.style.setProperty('--topbar-h', `${Math.round(el.getBoundingClientRect().height)}px`)
+    publish()
+    const ro = new ResizeObserver(publish)
+    ro.observe(el)
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--topbar-h') }
+  }, [])
+
   return (
     <>
-      <header className="topbar">
+      <header className="topbar" ref={barRef}>
         <div className="topbar__left">
           <button className="hamburger" aria-label="menu" onClick={onToggleMenu}>
             {menuOpen ? <IconX size={16}/> : <IconMenu size={16}/>}
@@ -44,7 +59,7 @@ export default function CohortTopBar({ menuOpen = false, onToggleMenu = () => {}
             <div className="brand__icon"><IconBot size={20}/></div>
             <div>
               <div className="brand__name">PoT</div>
-              <div className="brand__sub">Process of Thinking</div>
+              <div className="brand__sub">Perplexity of Things</div>
             </div>
           </div>
         </div>

@@ -18,18 +18,187 @@
 .ws-card-head {
   display: flex;
   align-items: center;
+  gap: 8px;
   width: 100%;
-  padding: 10px 13px;
+  padding: 8px 10px 8px 5px;
+}
+.ws-card-due {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.ws-card-toggle {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  flex: none;
   transition: background 0.18s;
 }
-.ws-card-head:hover { background: var(--surface-3); }
-.ws-card-head-title { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.ws-card-toggle:hover { background: var(--surface-3); }
 .ws-card-chev {
-  margin-left: auto;
   color: var(--ink-3);
   transition: transform 0.34s var(--ease);
 }
 .ws-card-chev-open { transform: rotate(180deg); }
+
+/* Assignment picker ------------------------------------------------------ */
+.ws-pick { position: relative; min-width: 0; }
+.ws-pick-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  transition: background 0.18s, border-color 0.18s;
+}
+.ws-pick-btn:hover,
+.ws-pick-btn[aria-expanded='true'] {
+  background: var(--surface-3);
+  border-color: var(--line);
+}
+.ws-pick-code,
+.ws-pick-item-code {
+  display: inline-grid;
+  place-items: center;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+.ws-pick-name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-pick-chev {
+  color: var(--ink-3);
+  flex: none;
+  transition: transform 0.28s var(--ease);
+}
+.ws-pick-chev-open { transform: rotate(180deg); }
+
+.ws-pick-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(360px, 78vw);
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 18px 40px -18px rgb(15 23 42 / 0.35);
+}
+.ws-pick-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 9px;
+  text-align: left;
+  animation: ws-pick-in 0.26s var(--ease) both;
+  animation-delay: var(--d, 0ms);
+  transition: background 0.16s;
+}
+.ws-pick-item:hover { background: var(--surface-3); }
+.ws-pick-item-on { background: var(--surface-2); }
+.ws-pick-item-text { min-width: 0; flex: 1; }
+.ws-pick-item-name {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-pick-item-goal {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-pick-item-state {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface-3);
+}
+.ws-pick-item-state[data-tone='brand'] { color: var(--brand); }
+.ws-pick-item-mark { color: var(--brand); flex: none; }
+
+@keyframes ws-pick-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* One-line goal, so the student knows what "done" means before reading on */
+.ws-goal {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 500;
+  color: var(--ink);
+  padding: 9px 11px;
+  margin: 2px 0 12px;
+  border-radius: 10px;
+  background: var(--surface-3);
+}
+.ws-goal-tag {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--brand);
+  text-transform: uppercase;
+}
+
+.ws-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: var(--ink-2);
+  animation: ws-pick-in 0.3s var(--ease) both;
+  animation-delay: var(--d, 0ms);
+}
+.ws-steps li + li { margin-top: 4px; }
+.ws-step-no {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  transform: translateY(2px);
+}
 
 /* 0fr → 1fr gives a real height animation without measuring the content */
 .ws-card-shell {
@@ -44,31 +213,6 @@
   min-height: 0;
 }
 .ws-card-shell[data-open='true'] .ws-card-body { padding-bottom: 14px; }
-
-.ws-card-name {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 15.5px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line-2);
-  margin-bottom: 11px;
-}
-.ws-card-code {
-  display: inline-grid;
-  place-items: center;
-  height: 21px;
-  padding: 0 8px;
-  border-radius: 6px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  flex: none;
-}
 
 .ws-block + .ws-block { margin-top: 12px; }
 .ws-block-title {
@@ -91,6 +235,7 @@
   margin-top: 12px;
 }
 .ws-split .ws-block + .ws-block { margin-top: 0; }
+.ws-split + .ws-block { margin-top: 12px; }
 
 .ws-constraints li {
   position: relative;
@@ -383,8 +528,18 @@
   .ws-msg-text { max-width: none; }
 }
 
+@media (max-width: 560px) {
+  /* The due date is the first thing to go — the picker needs the width */
+  .ws-card-due { display: none; }
+  /* The alert text, its link and the dismiss button do not fit one line here */
+  .ws-alert { flex-wrap: wrap; }
+  .ws-alert p { flex: 1 1 100%; order: 2; }
+  .ws-alert-link { order: 3; margin-left: 0; }
+  .ws-alert-close { order: 1; margin-left: auto; }
+}
+
 @media (max-width: 460px) {
   .ws-send span { display: none; }
-  .ws-alert { flex-wrap: wrap; }
-  .ws-alert-link { margin-left: 30px; }
+  .ws-send { padding: 0 14px; }
+  .ws-composer { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }

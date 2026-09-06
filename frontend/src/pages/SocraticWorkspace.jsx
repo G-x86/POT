@@ -9,11 +9,14 @@ import PotHistory from '../components/PotHistory.jsx';
 import PotResources from '../components/PotResources.jsx';
 import StatusBar from '../components/StatusBar.jsx';
 import { IconCheck } from '../components/PotIcons.jsx';
+import { assignmentBriefs } from '../data.js';
 
 export default function SocraticWorkspace() {
   const navigate = useNavigate()
   const [section, setSection] = useState('canvas');
   const [tab, setTab] = useState('workspace');
+  const [briefId, setBriefId] = useState('a2');
+  const brief = assignmentBriefs[briefId];
   const [responses, setResponses] = useState(18);
   const [generating, setGenerating] = useState(false);
   const [pulse, setPulse] = useState(0);
@@ -28,6 +31,19 @@ export default function SocraticWorkspace() {
     }
     setSection(id)
   }
+
+  // Switching assignment reloads the brief and its dialogue — Workspace is keyed
+  // on the id, so the feed and the tutor's follow-ups restart from that brief.
+  const openBrief = (id) => {
+    const next = assignmentBriefs[id];
+    if (!next) return;
+    setSection('canvas');
+    setTab('workspace');
+    if (id === briefId) return;
+    setBriefId(id);
+    setToast(`เปลี่ยนไปทำ ${next.code} · ${next.title}`);
+    timers.current.push(setTimeout(() => setToast(null), 2600));
+  };
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -111,7 +127,7 @@ export default function SocraticWorkspace() {
                     5 sessions
                   </span>
                 </div>
-                <PotHistory onOpenCanvas={() => setSection('canvas')} />
+                <PotHistory onOpenCanvas={openBrief} />
               </section>
             ) : onProgress ? (
               <section className="pot-panel pot-enter" style={{ '--d': '80ms' }}>
@@ -124,7 +140,7 @@ export default function SocraticWorkspace() {
                     A2 กำลังทำอยู่
                   </span>
                 </div>
-                <Progress onOpen={() => setSection('canvas')} />
+                <Progress onOpen={openBrief} />
               </section>
             ) : (
               <>
@@ -136,8 +152,15 @@ export default function SocraticWorkspace() {
                   <div className="pot-panel-head">
                     <h2 className="pot-panel-title">Socratic Workspace</h2>
                     <span className="pot-hint" aria-hidden="true">?</span>
+                    <div className="pot-spacer" />
+                    <span className="pot-chip">{brief.code} · {brief.title}</span>
                   </div>
-                  <Workspace onCount={setResponses} />
+                  <Workspace
+                    key={brief.id}
+                    brief={brief}
+                    onSelectBrief={openBrief}
+                    onCount={setResponses}
+                  />
                 </section>
 
                 <section

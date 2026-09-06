@@ -30,6 +30,7 @@ export default function TopBar({ onGenerate, generating }) {
   const [open, setOpen] = useState(false);
   const bellWrapRef = useRef(null);
   const wrapRef = useRef(null);
+  const barRef = useRef(null);
   const [bellOpen, setBellOpen] = useState(false);
   const [notifs, setNotifs] = useState([
     { id:'n1', title:'การบ้านใหม่: A4 Distributed Consensus', desc:'อาจารย์เพิ่งปล่อย A4 — เปิดให้เริ่มได้หลังส่ง A3', time:'2 ชม.ที่แล้ว', tone:'brand', unread:true },
@@ -37,6 +38,22 @@ export default function TopBar({ onGenerate, generating }) {
     { id:'n3', title:'A2 ต้องแก้อีกนิด', desc:'Concurrent Task Scheduler — เหลือรอบวิเคราะห์ประสิทธิภาพ', time:'3 วันที่แล้ว', tone:'ok', unread:true },
   ]);
   const alerts = notifs.filter(n=>n.unread).length;
+
+  /* The bar wraps to a second row under 640px, so the notification panel — which
+     is fixed on phones — needs the real height to sit under it. */
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return undefined;
+    const publish = () =>
+      document.documentElement.style.setProperty('--tb-h', `${Math.round(el.getBoundingClientRect().height)}px`);
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.removeProperty('--tb-h');
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -61,12 +78,12 @@ export default function TopBar({ onGenerate, generating }) {
   }, [bellOpen]);
 
   return (
-    <header className="tb">
+    <header className="tb" ref={barRef}>
       <div className="tb-brand pot-enter" style={{ '--d': '40ms' }}>
         <Logo />
         <div className="tb-brand-text">
           <strong>PoT</strong>
-          <span>Process of Thinking</span>
+          <span>Perplexity of Things</span>
         </div>
       </div>
 
@@ -198,19 +215,6 @@ export default function TopBar({ onGenerate, generating }) {
         <IconChevron size={15} className="tb-chev" />
       </button>
 
-      <button
-        type="button"
-        className={generating ? 'tb-cta tb-cta-busy' : 'tb-cta'}
-        onClick={onGenerate}
-        disabled={generating}
-        style={{ '--d': '360ms' }}
-      >
-        <span className="tb-cta-sheen" />
-        <IconSpark size={17} />
-        <span className="tb-cta-label">
-          {generating ? 'Generating PoT…' : 'Submit & Generate PoT'}
-        </span>
-      </button>
     </header>
   );
 }

@@ -124,7 +124,7 @@ function Row({ item, index, open, onToggle, onOpen }) {
 
           <div className="pg-actions">
             <span className="pg-updated">{item.updated}</span>
-            <button type="button" className="pot-ghost-btn" onClick={onOpen}>
+            <button type="button" className="pot-ghost-btn" onClick={() => onOpen(item.id)}>
               {item.status === 'active' ? 'Continue in workspace' : 'Open thought canvas'}
             </button>
           </div>

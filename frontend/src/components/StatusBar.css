@@ -80,3 +80,18 @@
   }
   .sb .pot-spacer { display: none; }
 }
+
+/* Below ~620px the row needed a sideways scroll nobody discovers. Lay the
+   readings out as a two-column grid so all of them stay on screen. */
+@media (max-width: 620px) {
+  .sb {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    overflow-x: visible;
+  }
+  .sb-item { min-width: 0; }
+  .sb-text { min-width: 0; }
+  .sb-label, .sb-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
