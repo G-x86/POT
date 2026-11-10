@@ -9,21 +9,35 @@ import History from './pages/History.jsx'
 import Analytics from './pages/Analytics.jsx'
 import CourseRegistration from './pages/CourseRegistration.jsx'
 import Resources from './pages/Resources.jsx'
+import { GuestRoute, ProtectedRoute } from './features/auth/ProtectedRoute.jsx'
+import LoginPage from './features/auth/LoginPage.jsx'
+import RegisterPage from './features/auth/RegisterPage.jsx'
 
 export default function App(){
   return (
     <Routes>
-      <Route path="/" element={<SocraticWorkspace/>} />
-      <Route path="/dashboard" element={<Dashboard/>} />
-      <Route path="/assignments" element={<Assignments/>} />
-      <Route path="/assignments/new" element={<CreateAssignment/>} />
-      <Route path="/rubric" element={<Rubric/>} />
-      <Route path="/history" element={<History/>} />
-      <Route path="/analytics" element={<Analytics/>} />
-      <Route path="/registration" element={<CourseRegistration/>} />
-      <Route path="/courses" element={<CourseRegistration/>} />
-      <Route path="/resources" element={<Resources/>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route element={<GuestRoute/>}>
+        <Route path="/login" element={<LoginPage/>} />
+        <Route path="/register" element={<RegisterPage/>} />
+      </Route>
+
+      <Route element={<ProtectedRoute/>}>
+        <Route path="/" element={<SocraticWorkspace/>} />
+        <Route path="/registration" element={<CourseRegistration/>} />
+        <Route path="/courses" element={<CourseRegistration/>} />
+        <Route path="/resources" element={<Resources/>} />
+
+        <Route element={<ProtectedRoute role="instructor"/>}>
+          <Route path="/dashboard" element={<Dashboard/>} />
+          <Route path="/assignments" element={<Assignments/>} />
+          <Route path="/assignments/new" element={<CreateAssignment/>} />
+          <Route path="/rubric" element={<Rubric/>} />
+          <Route path="/history" element={<History/>} />
+          <Route path="/analytics" element={<Analytics/>} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace/>} />
+      </Route>
     </Routes>
   )
 }

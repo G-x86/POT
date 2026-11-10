@@ -9,6 +9,12 @@ export default defineConfig({
     allowedHosts: [
       'hackathonss1.litlelab.site',
       '.litlelab.site'
-    ]
+    ],
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true
+      }
+    }
   }
 });

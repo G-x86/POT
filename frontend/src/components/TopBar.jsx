@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { course, student } from '../data.js';
+import { course } from '../data.js';
 import { IconStats, IconTrophy, IconBell, IconChevron, IconSpark, IconHistory } from './PotIcons.jsx';
+import UserMenu from './UserMenu.jsx';
 import './TopBar.css';
 
 const ROUNDS = 3;
@@ -240,17 +241,7 @@ export default function TopBar({ onGenerate, generating }) {
 
       <div className="tb-divider pot-enter" style={{ '--d': '280ms' }} />
 
-      <button type="button" className="tb-user pot-enter" style={{ '--d': '310ms' }}>
-        <span className="tb-avatar">
-          {student.initials}
-          <i className="tb-avatar-dot" />
-        </span>
-        <span className="tb-user-text">
-          <strong>{student.name}</strong>
-          <span>{student.role}</span>
-        </span>
-        <IconChevron size={15} className="tb-chev" />
-      </button>
+      <UserMenu variant="student" />
 
     </header>
   );

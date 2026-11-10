@@ -20,6 +20,10 @@ yarn-debug.log*
 yarn-error.log*
 *.log
 
+# Runtime data
+backend/data/pot_db.json
+backend/data/*.tmp.*
+
 # Editor and OS files
 .DS_Store
 .vscode/

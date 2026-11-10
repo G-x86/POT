@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { IconBot, IconBell, IconMenu, IconX, IconChevronDown } from './Icons.jsx'
+import UserMenu from './UserMenu.jsx'
 
 /* Instructor-side top bar, shared by /dashboard and /assignments/new.
    The course / assignment pills below collapse into `.mobile-top-selects`
@@ -71,14 +72,7 @@ export default function CohortTopBar({ menuOpen = false, onToggleMenu = () => {}
             <span style={{color:'var(--text)'}}><IconBell size={17}/></span>
             <span className="badge">8</span>
           </button>
-          <div className="profile">
-            <img src="https://i.pravatar.cc/100?img=15" alt="Dr" />
-            <div style={{display:'flex', flexDirection:'column'}}>
-              <span className="profile__name">Dr. Nattapong K.</span>
-              <span className="profile__role">Instructor</span>
-            </div>
-            <span className="chev" style={{marginLeft:2, display:'grid'}}><IconChevronDown size={12}/></span>
-          </div>
+          <UserMenu variant="instructor" />
         </div>
       </header>
 

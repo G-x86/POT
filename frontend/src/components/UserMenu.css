@@ -1,0 +1,133 @@
+.user-menu-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.user-menu-wrap--student {
+  animation: pot-rise 0.7s var(--ease) forwards;
+  animation-delay: var(--d, 0ms);
+  opacity: 0;
+}
+
+.user-menu__profile {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.user-menu__avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid #ffd9c4;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+
+.user-menu__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.user-menu__text strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.user-menu__text span {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.user-menu__chev {
+  display: grid;
+  margin-left: 2px;
+}
+
+.user-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 80;
+  width: 238px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffdfa;
+  box-shadow: var(--sh-3);
+  animation: user-menu-in 160ms var(--ease) both;
+}
+
+.user-menu__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px 11px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.user-menu__head strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.user-menu__head span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu__logout {
+  width: 100%;
+  margin-top: 5px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: #b3261e;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.user-menu__logout:hover {
+  background: #fdecea;
+}
+
+.user-menu__logout:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+
+@keyframes user-menu-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 520px) {
+  .user-menu {
+    right: -4px;
+    width: 214px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-menu-wrap--student,
+  .user-menu {
+    animation: none;
+    opacity: 1;
+  }
+}
