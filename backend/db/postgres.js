@@ -27,8 +27,16 @@ export function query(text, params) {
 }
 
 export async function initDb() {
-  const schema = fs.readFileSync(path.join(__dirname, 'sql', '001_users.sql'), 'utf8');
-  await getPool().query(schema);
+  const sqlDir = path.join(__dirname, 'sql');
+  const files = fs
+    .readdirSync(sqlDir)
+    .filter((file) => file.endsWith('.sql'))
+    .sort((a, b) => a.localeCompare(b));
+
+  for (const file of files) {
+    const schema = fs.readFileSync(path.join(sqlDir, file), 'utf8');
+    await getPool().query(schema);
+  }
 }
 
 export async function closePool() {

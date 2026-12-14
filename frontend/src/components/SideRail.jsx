@@ -5,21 +5,19 @@ import {
   IconProgress,
   IconHistory,
   IconResources,
-  IconSettings,
   IconBot,
 } from './PotIcons.jsx';
 import './SideRail.css';
 
 export const navItems = [
-  { id: 'canvas', label: 'Thought Canvas', Icon: IconCanvas },
+  { id: 'canvas', label: 'Canvas', Icon: IconCanvas },
   { id: 'progress', label: 'Progress', Icon: IconProgress },
   { id: 'history', label: 'History', Icon: IconHistory },
   { id: 'courses', label: 'Courses', Icon: IconResources, to: '/registration' },
   { id: 'resources', label: 'Resources', Icon: IconResources, to: '/resources' },
-  { id: 'settings', label: 'Settings', Icon: IconSettings },
 ];
 
-export default function SideRail({ active, onChange }) {
+export default function SideRail({ active, onChange, aiStatus = null, onOpenAiModal }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   // keep glyph lit when on standalone routes (history, registration, resources) even though pot-shell is not the active section
@@ -28,8 +26,15 @@ export default function SideRail({ active, onChange }) {
   const effectiveActive = routeActive || active
   const index = Math.max(0, navItems.findIndex((n) => n.id === effectiveActive));
 
+  const isGeminiLive = Boolean(aiStatus?.configured);
+  const isFallback = aiStatus !== null && !aiStatus.configured;
+  const stateLabel = aiStatus === null ? 'Checking' : isGeminiLive ? 'Live' : 'Setup';
+  const aiTitle = isGeminiLive
+    ? `Gemini Live · ${aiStatus.model || 'gemini'} — คลิกเพื่อตั้งค่า`
+    : 'Local Fallback — คลิกเพื่อตั้งค่า Gemini API Key';
+
   return (
-    <nav className="rail" aria-label="Workspace sections">
+    <nav className="rail" aria-label="Workspace sections" style={{ '--rail-count': navItems.length }}>
       <div className="rail-list">
         <span className="rail-marker" style={{ '--i': index }} aria-hidden="true" />
         {navItems.map((item, i) => {
@@ -60,13 +65,20 @@ export default function SideRail({ active, onChange }) {
         })}
       </div>
 
-      <button type="button" className="rail-tutor" style={{ '--d': '520ms' }}>
+      <button
+        type="button"
+        className={`rail-tutor ${isFallback ? 'rail-tutor--fallback' : ''}`}
+        onClick={onOpenAiModal}
+        title={aiTitle}
+        aria-label={aiTitle}
+        style={{ '--d': '520ms' }}
+      >
         <span className="rail-tutor-face">
           <IconBot size={22} />
           <i className="rail-tutor-dot" />
         </span>
         <span className="rail-tutor-name">AI Tutor</span>
-        <span className="rail-tutor-state">Online</span>
+        <span className="rail-tutor-state">{stateLabel}</span>
       </button>
     </nav>
   );

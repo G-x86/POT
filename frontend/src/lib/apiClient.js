@@ -10,10 +10,26 @@ export class APIError extends Error {
   }
 }
 
-export async function apiRequest(path, { method = 'GET', body, token, signal } = {}) {
-  const headers = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (token) headers.Authorization = `Bearer ${token}`;
+export function getLocalGeminiKey() {
+  try {
+    return (window.localStorage.getItem('pot.gemini.key') || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export async function apiRequest(path, { method = 'GET', body, token, signal, headers: extraHeaders } = {}) {
+  const headers = { Accept: 'application/json', ...(extraHeaders || {}) };
+  if (body !== undefined && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const geminiKey = getLocalGeminiKey();
+  if (geminiKey && !headers['x-gemini-key']) {
+    headers['x-gemini-key'] = geminiKey;
+  }
 
   let response;
   try {

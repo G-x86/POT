@@ -48,7 +48,7 @@
   transition: color 0.2s, background 0.2s;
 }
 .rail-item:hover { color: var(--ink); background: var(--surface-3); }
-.rail-item-on { color: var(--brand); }
+.rail-item-on { color: var(--brand); background: var(--brand-tint); }
 .rail-item-on:hover { background: var(--brand-tint); }
 
 .rail-glyph {
@@ -61,7 +61,7 @@
 .rail-item-on .rail-glyph { transform: scale(1.06); }
 
 .rail-label {
-  font-size: 9.5px;
+  font-size: 10px;
   line-height: 1.15;
   text-align: center;
   letter-spacing: 0.005em;
@@ -83,6 +83,10 @@
   transition: background 0.2s;
 }
 .rail-tutor:hover { background: var(--surface-3); }
+.rail-tutor:active { transform: scale(0.96); }
+.rail-tutor--fallback .rail-tutor-dot { background: var(--friction); }
+.rail-tutor--fallback .rail-tutor-state { color: #b45309; }
+.rail-tutor--fallback .rail-tutor-face::after { border-color: var(--friction); }
 
 .rail-tutor-face {
   position: relative;
@@ -142,12 +146,12 @@
     -webkit-overflow-scrolling: touch;
   }
   .rail-list::-webkit-scrollbar{ display:none; }
-  /* six items now (canvas/progress/history/courses/resources/settings) → 1/6 */
+  /* one marker share per nav item (currently five) */
   .rail-marker {
     top: auto;
     bottom: -6px;
     left: 0;
-    width: calc(100% / 6);
+    width: calc(100% / var(--rail-count, 5));
     height: 3px;
     border-radius: 0;
     background: none;

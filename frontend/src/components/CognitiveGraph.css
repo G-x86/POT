@@ -28,34 +28,43 @@
 .cg-view {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  cursor: grab;
-  touch-action: pan-y;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
   background-image: radial-gradient(circle at 1px 1px, #e6e1d8 1px, transparent 0);
   background-size: 22px 22px;
   border-radius: 0 0 0 var(--r-xl);
 }
-.cg-view:active { cursor: grabbing; }
 
 .cg-plane {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform-origin: center center;
-  will-change: transform;
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 18px 12px 28px;
 }
 
 .cg-edges {
   position: absolute;
   inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
   pointer-events: none;
 }
 
+/* Keep static (no position: relative) so each node's offsetParent stays .cg-plane */
+.cg-nodes {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
 .cg-edges g[data-kind='start']      { --ec: #9dbcf8; }
 .cg-edges g[data-kind='friction']   { --ec: #e9c47c; }
+.cg-edges g[data-kind='hypothesis'] { --ec: #e9c47c; }
 .cg-edges g[data-kind='resolution'] { --ec: #86d3b1; }
 .cg-edges g[data-kind='dead']       { --ec: #f0a4a6; }
 .cg-edges g[data-kind='planned']    { --ec: #c6cbd6; }
@@ -65,56 +74,50 @@
   stroke: var(--ec, #c6cbd6);
   stroke-width: 1.8;
   stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: pot-draw 0.9s var(--ease) forwards;
-  animation-delay: var(--d, 0ms);
   transition: stroke-width 0.22s, stroke 0.22s;
 }
 .cg-edge-dashed {
-  stroke-dasharray: 0.028 0.022;
-  stroke-dashoffset: 0;
-  opacity: 0;
-  animation: pot-fade 0.7s var(--ease) forwards;
-  animation-delay: var(--d, 0ms);
+  stroke-dasharray: 6 5;
+  opacity: 0.9;
+}
+.cg-edge-head {
+  fill: var(--ec, #c6cbd6);
+  transition: opacity 0.2s;
 }
 .cg-edges g[data-lit] .cg-edge { stroke-width: 2.8; }
+.cg-edges g[data-lit] .cg-edge-head { opacity: 1; }
 
 /* Packets travelling along a live branch */
-.cg-edge-flow {
-  fill: none;
-  stroke: var(--ec, #c6cbd6);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 0.012 0.16;
-  opacity: 0;
-  animation: pot-fade 0.6s linear forwards, cg-flow 2.6s linear infinite;
-  animation-delay: var(--d, 0ms);
-}
-@keyframes cg-flow { to { stroke-dashoffset: -0.344; } }
+.cg-edge-flow { display: none; }
 
 /* One handwritten aside — the graph's only informal mark */
 /* Nodes ------------------------------------------------------------------ */
 .cg-node {
-  position: absolute;
-  width: 176px;
-  height: 92px;
-  overflow: hidden;
+  --nc: var(--start);
+  --nt: var(--start-tint);
+  --nb: #d5e2fb;
+  --nring: rgba(59, 114, 240, 0.16);
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  min-width: 176px;
+  max-width: min(330px, 82%);
+  height: auto;
   display: grid;
   align-content: start;
-  grid-template-columns: 22px minmax(0, 1fr);
-  gap: 1px 8px;
-  padding: 9px 10px 8px;
-  border-radius: 13px;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 2px 8px;
+  padding: 10px 12px 10px;
+  border-radius: 12px;
   border: 1px solid var(--nb);
   background: var(--nt);
   box-shadow: var(--sh-1);
   text-align: left;
-  opacity: 0;
-  animation: pot-pop 0.62s var(--spring) forwards;
-  animation-delay: var(--d, 0ms);
+  cursor: pointer;
   transition: transform 0.26s var(--spring), box-shadow 0.26s, border-color 0.2s;
 }
+.cg-node[data-side='left'] { align-self: flex-start; }
+.cg-node[data-side='right'] { align-self: flex-end; }
 .cg-node:hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 22px -12px var(--nc), var(--sh-2);
@@ -126,8 +129,13 @@
   box-shadow: 0 0 0 3px var(--nring), var(--sh-2);
   z-index: 3;
 }
-.cg-node[data-kind='start']      { --nc: var(--start);      --nt: #fff;              --nb: #d5e2fb; --nring: rgba(59, 114, 240, 0.16); }
+.cg-node:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.cg-node[data-kind='start']      { --nc: var(--start);      --nt: var(--start-tint);    --nb: #d5e2fb; --nring: rgba(59, 114, 240, 0.16); }
 .cg-node[data-kind='friction']   { --nc: var(--friction);   --nt: var(--friction-tint); --nb: #f0ddb4; --nring: rgba(224, 149, 26, 0.18); }
+.cg-node[data-kind='hypothesis'] { --nc: var(--friction);   --nt: var(--friction-tint); --nb: #f0ddb4; --nring: rgba(224, 149, 26, 0.18); }
 .cg-node[data-kind='resolution'] { --nc: var(--resolution); --nt: var(--resolution-tint); --nb: #bfe6d3; --nring: rgba(22, 165, 106, 0.18); }
 .cg-node[data-kind='dead']       { --nc: var(--dead);       --nt: var(--dead-tint);  --nb: #f6cdcc; --nring: rgba(229, 72, 77, 0.18); }
 .cg-node[data-kind='planned']    { --nc: var(--planned);    --nt: #fbfbfc;           --nb: #dfe2e8; --nring: rgba(152, 160, 176, 0.18); }
@@ -136,44 +144,40 @@
 .cg-node-badge {
   display: grid;
   place-items: center;
-  width: 22px; height: 22px;
-  border-radius: 8px;
+  align-self: start;
+  width: 24px; height: 24px;
+  border-radius: 999px;
   background: var(--nc);
   color: #fff;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1;
 }
 .cg-node-title {
   grid-column: 2;
   align-self: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12.2px;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.38;
   letter-spacing: -0.005em;
+  overflow-wrap: break-word;
   color: var(--ink);
 }
-.cg-node[data-badged='true'] .cg-node-title { padding-right: 16px; }
+.cg-node[data-badged='true'] .cg-node-title { padding-right: 24px; }
 
 .cg-node-note {
   grid-column: 1 / -1;
-  margin-top: 4px;
-  font-size: 10.8px;
-  line-height: 1.45;
+  margin-top: 5px;
+  font-size: 11.5px;
+  line-height: 1.58;
   color: var(--ink-2);
-  /* two lines of the message, so every node is the same height */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .cg-node-meta {
   grid-column: 1 / -1;
-  margin-top: 5px;
-  font-size: 9.8px;
+  margin-top: 6px;
+  font-size: 10px;
   color: var(--ink-3);
 }
 
@@ -278,6 +282,7 @@
 }
 .cg-minimap-plane > span[data-kind='start']      { background: #9dbcf8; }
 .cg-minimap-plane > span[data-kind='friction']   { background: #e9c47c; }
+.cg-minimap-plane > span[data-kind='hypothesis'] { background: #e9c47c; }
 .cg-minimap-plane > span[data-kind='resolution'] { background: #86d3b1; }
 .cg-minimap-plane > span[data-kind='dead']       { background: #f0a4a6; }
 .cg-minimap-plane > span[data-kind='planned']    { background: #d5d9e0; }
@@ -396,9 +401,6 @@
   gap: 8px;
   font-size: 10.8px;
   color: var(--ink-2);
-  opacity: 0;
-  animation: pot-slide-right 0.45s var(--ease) forwards;
-  animation-delay: var(--d, 0ms);
 }
 .cg-legend li i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .cg-legend li[data-kind='start'] i      { background: var(--start); }
@@ -430,20 +432,25 @@
 }
 
 @media (max-width: 900px) {
-  .cg { grid-template-rows: auto 420px auto; }
-  .cg-view { touch-action: none; }
+  /* On phones the graph itself gets the whole panel: the depth/metrics
+     column lives in the Progress tab, and the header keeps only the title,
+     Live chip and the one-line dialogue tie. */
+  .cg { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 520px; }
+  .cg-side { display: none; }
+  .cg-view { touch-action: pan-x pan-y; }
+  .cg-head .cg-tie { display: none; }
+  .cg-head .pot-ghost-btn,
+  .cg-head .pot-icon-btn { display: none; }
+  .cg-head .pot-panel-title { white-space: nowrap; }
   .cg-minimap { display: none; }
-  /* the minimap is gone here, so the controls take the free corner */
-  .cg-controls { left: auto; right: 10px; bottom: 10px; }
-  .cg-side { padding: 10px; }
 }
 
 @media (max-width: 560px) {
-  .cg { grid-template-rows: auto 340px auto; }
-  .cg-head { gap: 6px; padding: 10px 12px; }
-  .cg-head .pot-hint,
-  .cg-head .pot-icon-btn { display: none; }
-  .cg-head .pot-ghost-btn { padding: 0 9px; }
-  .cg-head .pot-ghost-btn span { display: none; }
-  .cg-depth { width: 226px; }
+  .cg { grid-template-rows: auto 460px; }
+  .cg-head { gap: 8px; padding: 10px 12px; }
+  .cg-head .pot-hint { display: none; }
+  .cg-head .pot-panel-title { font-size: 14px; }
+  .cg-view { border-radius: 0; overflow-x: hidden; }
+  .cg-plane { padding: 14px 10px 24px; }
+  .cg-node { min-width: 156px; max-width: min(280px, 84%); }
 }
